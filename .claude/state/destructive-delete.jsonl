@@ -1,0 +1,2 @@
+{"timestamp":"2026-12-05T14:18:11Z","session_id":"94c46c8b-5edb-41fe-8b01-afcf383a203c","cwd":"C:\\projects\\test","command":"cd \"C:/projects/test\" \u0026\u0026 rm -rf .codex .cursor .grok codex hosts.toml \u0026\u0026 ls -la","policy":"warn","rule_id":"R05:confirm-rm-rf"}
+{"timestamp":"2026-12-05T14:19:00Z","session_id":"94c46c8b-5edb-41fe-8b01-afcf383a203c","cwd":"C:\\projects\\test","command":"cd \"C:/projects/test\" \u0026\u0026 ls -la \u0026\u0026 rm -rf -- \"--help\" \u0026\u0026 ls -la","policy":"warn","rule_id":"R05:confirm-rm-rf"}

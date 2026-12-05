@@ -1,0 +1,57 @@
+{
+  "changes_this_session": [],
+  "channels_wake": {
+    "healthy": true,
+    "last_checked": "2026-12-05T14:47:31Z",
+    "last_error": ""
+  },
+  "cwd": "c:\\projects\\test",
+  "event_seq": 27,
+  "fork_count": 0,
+  "git": {
+    "branch": "unknown",
+    "last_commit": "none",
+    "uncommitted_changes": 0
+  },
+  "harness_mem": {
+    "healthy": true,
+    "last_checked": "2026-12-05T14:47:31Z",
+    "last_error": ""
+  },
+  "intent": "literal",
+  "last_event_id": "event-000027",
+  "night_watch": {
+    "healthy": true,
+    "last_checked": "2026-12-05T14:47:31Z",
+    "last_error": ""
+  },
+  "orchestration": {
+    "max_state_retries": 3,
+    "retry_backoff_seconds": 10
+  },
+  "parent_session_id": null,
+  "plans": {
+    "completed_tasks": 0,
+    "exists": true,
+    "last_modified": 1796480506,
+    "pending_tasks": 0,
+    "todo_tasks": 0,
+    "wip_tasks": 0
+  },
+  "project_name": "test",
+  "prompt_seq": 6,
+  "release_candidate": {
+    "age_days": 0,
+    "bump": "",
+    "last_checked": "2026-12-05T14:47:31Z",
+    "state": "not-applicable",
+    "tag": "",
+    "threshold_days": 0
+  },
+  "resume_token": "resume-1796482052997253200",
+  "session_id": "session-1796482052997253200",
+  "started_at": "2026-12-05T14:47:31Z",
+  "state": "initialized",
+  "state_version": 1,
+  "updated_at": "2026-12-05T15:45:21Z"
+}
