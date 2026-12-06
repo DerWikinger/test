@@ -1,0 +1,52 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T11:46:00Z",
+  "task": "2.3",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "client-validation",
+      "status": "pass",
+      "evidence": "node --test frontend/test/validation.test.ts: 4 pass; required, length, and email cases covered"
+    },
+    {
+      "id": "invalid-state",
+      "status": "pass",
+      "evidence": "headless Chrome: Russian name/email errors, aria-invalid=true, aria-describedby=lead-name-error, focus on lead-name, zero rows"
+    },
+    {
+      "id": "success-state",
+      "status": "pass",
+      "evidence": "headless Chrome: [role=status] aria-live=polite with Russian confirmation; one DB row after double click"
+    },
+    {
+      "id": "server-error",
+      "status": "pass",
+      "evidence": "headless Chrome: Russian alert after API stop; name/email/message values preserved"
+    },
+    {
+      "id": "a11y",
+      "status": "pass",
+      "evidence": "4 labels, fields in tab order, honeypot tabIndex=-1 inside aria-hidden, lang=ru"
+    },
+    {
+      "id": "double-submit",
+      "status": "pass",
+      "evidence": "two rapid clicks with the same requestId produced one row"
+    },
+    {
+      "id": "tests-build",
+      "status": "pass",
+      "evidence": "npm test 37 pass / 0 fail; npm run typecheck exit 0; npm run build exit 0"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "Server 400 field errors are collapsed to a generic Russian error on the client.",
+      "recommendation": "Acceptable because client validation catches the same field rules; keep server as source of truth."
+    }
+  ]
+}

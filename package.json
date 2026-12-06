@@ -10,7 +10,7 @@
     "dev:api": "node --watch --env-file-if-exists=.env backend/src/index.ts",
     "dev:web": "vite --config vite.config.ts",
     "typecheck": "tsc -p backend/tsconfig.json --noEmit && tsc -p frontend/tsconfig.json --noEmit",
-    "test": "node --test \"backend/test/**/*.test.ts\"",
+    "test": "node --test \"backend/test/**/*.test.ts\" \"frontend/test/**/*.test.ts\"",
     "build": "vite build --config vite.config.ts",
     "start": "node --env-file-if-exists=.env backend/src/index.ts",
     "smoke": "node --test \"smoke/**/*.test.ts\"",
