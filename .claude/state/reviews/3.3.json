@@ -1,0 +1,47 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T12:18:00Z",
+  "task": "3.3",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "readme-setup",
+      "status": "pass",
+      "evidence": "README covers requirements, install, two-terminal dev, build/start, checks, env vars, API, data, export, retention, security, structure, troubleshooting"
+    },
+    {
+      "id": "commands-verified",
+      "status": "pass",
+      "evidence": "npm install, typecheck, test, build, smoke, export:leads, dev:api, dev:web were run; proxy health 200 via 5173"
+    },
+    {
+      "id": "spec-export-name",
+      "status": "pass",
+      "evidence": "spec.md now uses npm run export:leads, matching package.json and README"
+    },
+    {
+      "id": "spec-fallback-wording",
+      "status": "pass",
+      "evidence": "spec.md documents extension-bearing GET paths as 404, matching app.ts"
+    },
+    {
+      "id": "trust-proxy",
+      "status": "pass",
+      "evidence": "spec.md and README state the direct-exposure assumption and the need for a trust-proxy decision"
+    },
+    {
+      "id": "open-decisions",
+      "status": "pass",
+      "evidence": "demo offer, deployment, legal text, lint baseline, Tailwind CDN, and rate-limit decisions remain explicit"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "Legal privacy text and the real offer remain PM-owned placeholders.",
+      "recommendation": "Replace frontend/src/content.ts copy and privacy text before public launch."
+    }
+  ]
+}

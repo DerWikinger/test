@@ -1,0 +1,79 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T12:11:09Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "3.3"
+  },
+  "task": {
+    "id": "3.3",
+    "title": "`[Docs]` `[lane:gate]` `[tdd:skip:docs-only]` README: Node 26, install, два терминала dev, build/start, env vars, export, retention/deletion, privacy placeholder, отсутствие CI; обновить `spec.md` при необходимости",
+    "definition_of_done": "README содержит все команды; каждая команда реально выполнена в 3.1/3.2; Open Decisions в `spec.md` актуальны",
+    "depends_on": [
+      "3.1"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "README.md",
+      "spec.md"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "README содержит все команды; каждая команда реально выполнена в 3.1/3.2; Open Decisions в `spec.md` актуальны"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "docs",
+        "command": "git diff --check",
+        "expected": "no whitespace errors"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "docs-only"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T12:11:10.141Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 3.3"
+  ],
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/3.3.json"
+  }
+}
