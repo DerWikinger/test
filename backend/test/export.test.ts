@@ -21,6 +21,7 @@ test("escapes commas, quotes, newlines, and spreadsheet formulas", () => {
   assert.equal(escapeCsvValue("-1"), "'-1");
   assert.equal(escapeCsvValue("@cmd"), "'@cmd");
   assert.equal(escapeCsvValue("=SUM(A1,B1)"), "\"'=SUM(A1,B1)\"");
+  assert.equal(escapeCsvValue(" =1+1"), "' =1+1");
 });
 
 test("joins values into one CSV row", () => {

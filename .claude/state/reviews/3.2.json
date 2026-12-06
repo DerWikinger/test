@@ -1,0 +1,121 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T12:15:00Z",
+  "task": "3.2",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "scope-paths",
+      "status": "pass",
+      "evidence": "git diff af15ae4..HEAD touches only backend/frontend/smoke/config/docs; AGENTS.md, CLAUDE.md, harness.toml, .claude-plugin, hooks untouched"
+    },
+    {
+      "id": "dependency-allowlist",
+      "status": "pass",
+      "evidence": "express, better-sqlite3, react, react-dom; dev types, typescript, vite; no plugin-react/UI/router/state/ORM"
+    },
+    {
+      "id": "secrets",
+      "status": "pass",
+      "evidence": "no credential assignment in backend/frontend/README/package.json; .env.example contains non-secret defaults"
+    },
+    {
+      "id": "sql-prepared-only",
+      "status": "pass",
+      "evidence": "all queries use prepared statements with bound parameters; db.exec only runs static schema.sql"
+    },
+    {
+      "id": "sql-injection-roundtrip",
+      "status": "pass",
+      "evidence": "npm test: SQL-shaped message stored literally and table remains intact"
+    },
+    {
+      "id": "xss-surface",
+      "status": "pass",
+      "evidence": "no dangerouslySetInnerHTML/innerHTML/eval in source; React escapes"
+    },
+    {
+      "id": "pii-logs",
+      "status": "pass",
+      "evidence": "server logs only port/signal; export logs count/path; security test captures console output"
+    },
+    {
+      "id": "generic-500",
+      "status": "pass",
+      "evidence": "500 responses contain only internal_error and no SQL, stack, path, or values"
+    },
+    {
+      "id": "body-and-content-type",
+      "status": "pass",
+      "evidence": "16kb body limit returns 413; non-JSON content type returns 415 before parsing"
+    },
+    {
+      "id": "rate-limit",
+      "status": "pass",
+      "evidence": "bounded in-memory map, 429 with Retry-After; direct-exposure assumption documented"
+    },
+    {
+      "id": "honeypot",
+      "status": "pass",
+      "evidence": "non-empty hpField returns 201 and inserts zero rows"
+    },
+    {
+      "id": "requestid-dedupe",
+      "status": "pass",
+      "evidence": "TTL-bound dedupe prevents duplicate rows for repeated requestId"
+    },
+    {
+      "id": "read-only-api",
+      "status": "pass",
+      "evidence": "only POST /api/leads and GET /api/health; unknown /api routes return JSON 404"
+    },
+    {
+      "id": "db-export-isolation",
+      "status": "pass",
+      "evidence": "database and exports live outside frontend/dist; /data/leads.db returns 404"
+    },
+    {
+      "id": "static-fallback",
+      "status": "pass",
+      "evidence": "SPA fallback is GET-only, skips /api and file-like paths"
+    },
+    {
+      "id": "csv-safety",
+      "status": "pass",
+      "evidence": "BOM, RFC 4180 quoting, and formula neutralization including leading whitespace"
+    },
+    {
+      "id": "headers",
+      "status": "pass",
+      "evidence": "nosniff, frame DENY, no-referrer, permissions policy, API no-store; X-Powered-By disabled"
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "evidence": "npm test 39 pass / 0 fail; typecheck 0; build 0; smoke 2 pass"
+    },
+    {
+      "id": "spec-plans-alignment",
+      "status": "pass",
+      "evidence": "API/data/headers/export match spec.md; static fallback and trust-proxy wording reconciled in 3.3"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "Rate limit assumes direct exposure; a reverse proxy needs an explicit trust-proxy decision before public deployment.",
+      "recommendation": "Documented in spec.md and README; decide trust proxy before proxied deploy."
+    },
+    {
+      "severity": "recommendation",
+      "issue": "Optional non-PII logging for unexpected 500s would aid operations.",
+      "recommendation": "Defer until a logging policy is agreed; current behavior is silent but safe."
+    }
+  ],
+  "notes": [
+    "Final independent review verdict: APPROVE, critical 0 / major 0.",
+    "Minor findings were addressed: injection round-trip test, spec fallback wording, trust-proxy assumption in docs."
+  ]
+}

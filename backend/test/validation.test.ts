@@ -65,6 +65,28 @@ test("rejects non-object bodies and non-string fields", () => {
   if (!result.ok) assert.equal(result.errors[0]?.code, "invalid_type");
 });
 
+test("rejects email over 254 characters and nested objects", () => {
+  const email = validateLeadInput({
+    name: "Анна",
+    email: `${"a".repeat(250)}@b.co`,
+  });
+  assert.equal(email.ok, false);
+  if (!email.ok) {
+    assert.equal(email.errors[0]?.field, "email");
+    assert.equal(email.errors[0]?.code, "too_long");
+  }
+
+  const nested = validateLeadInput({
+    name: { first: "Анна" },
+    email: "a@b.co",
+  });
+  assert.equal(nested.ok, false);
+  if (!nested.ok) {
+    assert.equal(nested.errors[0]?.field, "name");
+    assert.equal(nested.errors[0]?.code, "invalid_type");
+  }
+});
+
 test("rejects an oversized requestId", () => {
   const result = validateLeadInput({
     ...validBody,

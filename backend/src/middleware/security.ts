@@ -17,7 +17,10 @@ export function securityHeaders(
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=()",
   );
-  if (request.path.startsWith("/api")) {
+  if (
+    request.path === "/api" ||
+    request.path.startsWith("/api/")
+  ) {
     response.setHeader("Cache-Control", "no-store");
   }
   next();

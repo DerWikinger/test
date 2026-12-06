@@ -18,7 +18,7 @@ export interface ExportResult {
   count: number;
 }
 
-const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX = /^\s*[=+\-@\t\r]/;
 const CSV_SPECIAL = /[",\r\n]/;
 
 export function escapeCsvValue(value: string): string {

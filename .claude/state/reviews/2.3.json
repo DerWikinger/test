@@ -45,8 +45,8 @@
   "followups": [
     {
       "severity": "recommendation",
-      "issue": "Server 400 field errors are collapsed to a generic Russian error on the client.",
-      "recommendation": "Acceptable because client validation catches the same field rules; keep server as source of truth."
+      "issue": "Resolved in d6ba54e: server 400 field errors are mapped back to form fields; unknown codes fall back to the generic error.",
+      "recommendation": "Keep client and server validation rules in parity."
     }
   ],
   "notes": [

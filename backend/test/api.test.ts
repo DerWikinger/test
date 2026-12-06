@@ -67,6 +67,27 @@ test("valid lead returns 201 and inserts one row", async (t) => {
   assert.equal(countLeads(context.db), 1);
 });
 
+test("stores SQL-shaped text literally and keeps the table intact", async (t) => {
+  const context = await startServer();
+  t.after(() => context.close());
+
+  const payload = {
+    name: "О'Брайен",
+    email: "sql@example.com",
+    message: "'; DROP TABLE leads; --",
+  };
+
+  const response = await postLead(context.baseUrl, payload);
+  assert.equal(response.status, 201);
+  assert.equal(countLeads(context.db), 1);
+
+  const row = context.db
+    .prepare("SELECT name, message FROM leads")
+    .get() as { name: string; message: string };
+  assert.equal(row.name, payload.name);
+  assert.equal(row.message, payload.message);
+});
+
 test("invalid payloads return 400 and insert nothing", async (t) => {
   const context = await startServer();
   t.after(() => context.close());
