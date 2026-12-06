@@ -6,7 +6,7 @@
   "reviewer_profile": "static",
   "task": "0.1",
   "type": "static",
-  "commit_hash": null,
+  "commit_hash": "38bca64",
   "execution": {
     "route": "static",
     "mode": "static",
