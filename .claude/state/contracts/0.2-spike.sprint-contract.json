@@ -1,0 +1,79 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T10:18:40Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "0.2-spike"
+  },
+  "task": {
+    "id": "0.2-spike",
+    "title": "`[spike]` `[lane:gate]` `[tdd:skip:spike]` Проверить better-sqlite3 на Node 26/ABI 147: открыть `:memory:`, создать таблицу, вставить и прочитать строку; зафиксировать версию и ABI",
+    "definition_of_done": "Команда spike печатает `1` и exit 0; evidence `out/evidence/sqlite-load.txt` с версией и ABI; у 13.x нет install script/prebuild-install, prebuild идёт в tarball — при провале остановка и эскалация PM, без автоматического node-gyp и без замены на `node:sqlite`",
+    "depends_on": [
+      "0.1"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "out/evidence/sqlite-load.txt"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Команда spike печатает `1` и exit 0; evidence `out/evidence/sqlite-load.txt` с версией и ABI; у 13.x нет install script/prebuild-install, prebuild идёт в tarball — при провале остановка и эскалация PM, без автоматического node-gyp и без замены на `node:sqlite`"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "sqlite-load",
+        "command": "node -e \"const D=require('better-sqlite3'); const db=new D(':memory:'); db.exec('create table t(x)'); db.prepare('insert into t values (1)').run(); console.log(db.prepare('select count(*) c from t').get().c); db.close();\"",
+        "expected": "prints 1 and exit 0"
+      },
+      {
+        "label": "version",
+        "command": "npm ls better-sqlite3",
+        "expected": "13.2.0 resolved"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "spike"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T10:20:39.926Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 0.2-spike"
+  ]
+}

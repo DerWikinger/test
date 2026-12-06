@@ -1,0 +1,24 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T10:21:41Z",
+  "task": "0.2-spike",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "sqlite-load",
+      "status": "pass",
+      "evidence": "out/evidence/sqlite-load.txt: node=v26.14.0 abi=147; better-sqlite3@13.2.0; in-memory insert/select printed rows=1"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "info",
+      "issue": "npm reports the better-sqlite3 install script as not covered by allowScripts; the bundled prebuild loads and runs on Node 26, so no node-gyp build is needed now."
+    }
+  ],
+  "notes": [
+    "Spike evidence is a directly observed command output; no code change in this task."
+  ]
+}
