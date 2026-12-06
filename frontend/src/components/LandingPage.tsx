@@ -55,7 +55,7 @@ export default function LandingPage(): ReactElement {
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <h2 className="text-2xl font-semibold sm:text-3xl">
-              Почему Пульс
+              {content.benefitsTitle}
             </h2>
             <div className="mt-8 grid gap-6 md:grid-cols-3">
               {content.benefits.map((benefit) => (

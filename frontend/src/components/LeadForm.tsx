@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   ChangeEvent,
   FormEvent,
@@ -6,6 +6,7 @@ import type {
 } from "react";
 import { content } from "../content.ts";
 import { submitLead } from "../lib/api.ts";
+import type { ApiErrorPayload } from "../lib/api.ts";
 import {
   normalizeLeadForm,
   validateLeadForm,
@@ -27,6 +28,26 @@ function createRequestId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+function mapServerErrors(payload: ApiErrorPayload): LeadFormErrors {
+  const errors: LeadFormErrors = {};
+  for (const error of payload.errors ?? []) {
+    if (error.field === "name") {
+      errors.name =
+        error.code === "too_long" ? "nameTooLong" : "nameRequired";
+    } else if (error.field === "email") {
+      errors.email =
+        error.code === "too_long"
+          ? "emailTooLong"
+          : error.code === "invalid_format"
+            ? "emailInvalid"
+            : "emailRequired";
+    } else if (error.field === "message") {
+      errors.message = "messageTooLong";
+    }
+  }
+  return errors;
+}
+
 export default function LeadForm(): ReactElement {
   const [values, setValues] = useState<LeadFormValues>({
     name: "",
@@ -42,6 +63,13 @@ export default function LeadForm(): ReactElement {
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (status === "success") {
+      successRef.current?.focus();
+    }
+  }, [status]);
 
   function focusFirstError(nextErrors: LeadFormErrors): void {
     if (nextErrors.name !== undefined) {
@@ -103,6 +131,16 @@ export default function LeadForm(): ReactElement {
       return;
     }
 
+    if (result.status === 400 && result.payload !== null) {
+      const nextServerErrors = mapServerErrors(result.payload);
+      if (Object.keys(nextServerErrors).length > 0) {
+        setErrors(nextServerErrors);
+        setStatus("idle");
+        focusFirstError(nextServerErrors);
+        return;
+      }
+    }
+
     setStatus("error");
     setServerError(content.form.errorText);
   }
@@ -110,7 +148,9 @@ export default function LeadForm(): ReactElement {
   if (status === "success") {
     return (
       <div
-        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+        ref={successRef}
+        tabIndex={-1}
+        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 outline-none sm:p-8"
         role="status"
         aria-live="polite"
       >
@@ -237,7 +277,7 @@ export default function LeadForm(): ReactElement {
           className="absolute -left-[9999px] h-px w-px overflow-hidden"
           aria-hidden="true"
         >
-          <label htmlFor="lead-hp">Не заполняйте это поле</label>
+          <label htmlFor="lead-hp">{content.form.honeypotLabel}</label>
           <input
             id="lead-hp"
             name="hpField"

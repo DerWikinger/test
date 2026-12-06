@@ -1,5 +1,6 @@
 export const content = {
   brand: "Пульс",
+  benefitsTitle: "Почему Пульс",
   hero: {
     eyebrow: "Для малого бизнеса",
     title: "Заявки с сайта — в одном месте",
@@ -39,6 +40,7 @@ export const content = {
     emailPlaceholder: "you@example.com",
     messageLabel: "Сообщение (необязательно)",
     messagePlaceholder: "Расскажите о задаче",
+    honeypotLabel: "Не заполняйте это поле",
     submit: "Отправить заявку",
     submitting: "Отправляем…",
     successTitle: "Заявка отправлена",
