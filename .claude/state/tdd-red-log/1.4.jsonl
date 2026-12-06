@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-06T10:57:18Z", "task_id": "1.4", "test_file": "backend/test/server.test.ts", "exit_code": 1, "framework": "node:test", "stderr_tail": "Cannot find module '../src/server.ts'", "cwd_hash": "8a275f7a04cd"}

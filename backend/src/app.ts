@@ -1,3 +1,4 @@
+import path from "node:path";
 import express from "express";
 import type { Express } from "express";
 import type Database from "better-sqlite3";
@@ -20,6 +21,7 @@ export interface AppOptions {
     windowMs: number;
     maxEntries?: number;
   };
+  staticDir?: string;
 }
 
 export function createApp(
@@ -50,6 +52,31 @@ export function createApp(
     express.json({ limit: "16kb", type: "application/json" }),
   );
   app.use("/api", createApiRouter({ db, dedupe }));
+
+  const staticDir = options.staticDir;
+  if (staticDir !== undefined) {
+    app.use(express.static(staticDir));
+    app.use((request, response, next) => {
+      if (request.method !== "GET") {
+        next();
+        return;
+      }
+      if (request.path.startsWith("/api")) {
+        next();
+        return;
+      }
+      if (path.extname(request.path) !== "") {
+        next();
+        return;
+      }
+      response.sendFile(path.join(staticDir, "index.html"), (error) => {
+        if (error) {
+          next(error);
+        }
+      });
+    });
+  }
+
   app.use(apiErrorHandler);
 
   return app;

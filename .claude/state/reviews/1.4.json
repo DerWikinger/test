@@ -1,0 +1,47 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T10:55:00Z",
+  "task": "1.4",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "config",
+      "status": "pass",
+      "evidence": "npm test: loadConfig reads PORT, DATABASE_PATH, rate-limit env and resolves project paths; invalid port throws"
+    },
+    {
+      "id": "static",
+      "status": "pass",
+      "evidence": "npm test: fixture index and asset served; /data/leads.db and /leads.db return 404; /api/unknown stays JSON 404"
+    },
+    {
+      "id": "start-server",
+      "status": "pass",
+      "evidence": "npm test: startServer serves /api/health and closes the database on shutdown"
+    },
+    {
+      "id": "signals",
+      "status": "pass",
+      "evidence": "backend/src/index.ts installs SIGINT/SIGTERM handlers and closes server plus DB; signal delivery is not automated on Windows"
+    },
+    {
+      "id": "timeouts",
+      "status": "pass",
+      "evidence": "startServer sets requestTimeout=30000 and headersTimeout=15000"
+    },
+    {
+      "id": "typecheck",
+      "status": "pass",
+      "evidence": "npm run typecheck exit 0"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "The SPA fallback is skipped for paths with a file extension, so missing assets return 404 instead of index.html.",
+      "recommendation": "Keep this behavior; it prevents accidental serving of HTML for data-like paths."
+    }
+  ]
+}
