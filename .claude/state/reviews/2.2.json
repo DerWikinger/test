@@ -1,0 +1,47 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T11:34:00Z",
+  "task": "2.2",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "content-centralized",
+      "status": "pass",
+      "evidence": "frontend/src/content.ts holds brand, hero, benefits, offer, form, privacy, and footer copy"
+    },
+    {
+      "id": "sections",
+      "status": "pass",
+      "evidence": "LandingPage renders hero, benefits, offer, #lead-form, #privacy, and footer"
+    },
+    {
+      "id": "cta",
+      "status": "pass",
+      "evidence": "two CTA anchors to #lead-form plus a secondary anchor to #benefits; headless DOM reports ctaCount=2"
+    },
+    {
+      "id": "responsive",
+      "status": "pass",
+      "evidence": "out/evidence/2.2-responsive.json: scrollWidth <= innerWidth at 375, 768, 1280; screenshots 2.2-375.png, 2.2-768.png, 2.2-1280.png"
+    },
+    {
+      "id": "russian-copy",
+      "status": "pass",
+      "evidence": "all visible copy is Russian; no lorem ipsum or TODO markers"
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "evidence": "npm run build exit 0; npm run typecheck exit 0"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "The form is a static shell with preventDefault; state, validation, and submit behavior land in 2.3.",
+      "recommendation": "Keep the content and markup stable while adding the form state machine."
+    }
+  ]
+}

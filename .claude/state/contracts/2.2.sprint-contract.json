@@ -1,0 +1,77 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T11:23:50Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "2.2"
+  },
+  "task": {
+    "id": "2.2",
+    "title": "`[Content]` `[lane:gate]` `[tdd:skip:content-markup]` Секции лендинга со связным русским демо-текстом в `frontend/src/content.ts`: hero, выгоды, оффер, CTA выше первого экрана + повторный CTA-якорь, footer с согласием и заглушкой политики",
+    "definition_of_done": "Build exit 0; нет lorem ipsum/TODO; CTA ведёт на `#lead-form`; ручная проверка 375/768/1280 без горизонтального скролла; весь текст меняется в одном файле",
+    "depends_on": [
+      "2.1"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "frontend/src/content.ts",
+      "frontend/src/components/LandingPage.tsx",
+      "frontend/src/components/LeadForm.tsx",
+      "frontend/src/App.tsx"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Build exit 0; нет lorem ipsum/TODO; CTA ведёт на `#lead-form`; ручная проверка 375/768/1280 без горизонтального скролла; весь текст меняется в одном файле"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "exit 0"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "content-markup"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T11:23:51.175Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 2.2"
+  ]
+}
