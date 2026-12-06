@@ -7,3 +7,10 @@ out/
 *.db
 *.db-wal
 *.db-shm
+
+# Harness runtime state (regenerated every session)
+.claude/sessions/leases/
+.claude/sessions/live-sessions/
+.claude/state/sessions/
+.claude/state/audit/
+.claude/state/*.jsonl
