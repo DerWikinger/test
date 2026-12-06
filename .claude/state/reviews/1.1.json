@@ -1,0 +1,41 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T10:34:00Z",
+  "task": "1.1",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "valid-normalization",
+      "status": "pass",
+      "evidence": "npm test: accepts and normalizes a valid lead"
+    },
+    {
+      "id": "required-fields",
+      "status": "pass",
+      "evidence": "npm test: rejects missing/blank name and missing/invalid email"
+    },
+    {
+      "id": "limits",
+      "status": "pass",
+      "evidence": "npm test: rejects name >100, message >2000, requestId >64"
+    },
+    {
+      "id": "types",
+      "status": "pass",
+      "evidence": "npm test: rejects non-object bodies and non-string fields"
+    },
+    {
+      "id": "honeypot",
+      "status": "pass",
+      "evidence": "npm test: detects filled honeypot, ignores blank/spaces"
+    },
+    {
+      "id": "typecheck",
+      "status": "pass",
+      "evidence": "npm run typecheck exit 0"
+    }
+  ],
+  "gaps": [],
+  "followups": []
+}

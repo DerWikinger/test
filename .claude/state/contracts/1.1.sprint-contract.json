@@ -1,0 +1,84 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T10:33:10Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "1.1"
+  },
+  "task": {
+    "id": "1.1",
+    "title": "`[Validation]` `[lane:gate]` `[tdd:required]` Валидатор заявки: trim/lowercase, обязательные `name`/`email`, лимиты (name 100, email 254, message 2000), формат email, отказ не-объектов/массивов/не-строк, фиксированные коды ошибок и русские сообщения",
+    "definition_of_done": "Тесты покрывают: валидную заявку, пустой/отсутствующий `name`, пустой/отсутствующий `email`, невалидные email, превышение лимитов, не-строки, массив, вложенный объект; каждый кейс возвращает ожидаемый код",
+    "depends_on": [
+      "0.2"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "backend/src/validation/lead.ts",
+      "backend/test/validation.test.ts"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Тесты покрывают: валидную заявку, пустой/отсутствующий `name`, пустой/отсутствующий `email`, невалидные email, превышение лимитов, не-строки, массив, вложенный объект; каждый кейс возвращает ожидаемый код"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "validation tests pass, # fail 0"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": true,
+    "test_framework": "node:test",
+    "test_todo_list": [
+      "normal",
+      "boundary",
+      "error"
+    ],
+    "skip_tdd_reason": null
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T10:33:11.572Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 1.1"
+  ],
+  "tdd_red_log": ".claude/state/tdd-red-log/1.1.jsonl",
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/1.1.json"
+  }
+}
