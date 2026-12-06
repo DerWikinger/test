@@ -1,0 +1,84 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T11:03:46Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "1.5"
+  },
+  "task": {
+    "id": "1.5",
+    "title": "`[Export]` `[lane:gate]` `[tdd:required]` Локальный CSV-экспорт в `backend/src/scripts/exportLeads.ts`: `exports/leads-YYYY-MM-DD.csv`, колонки `id,name,email,message,createdAt`, UTF-8 BOM, RFC 4180, нейтрализация формул",
+    "definition_of_done": "Тесты: запятые/кавычки/переводы строк экранируются; `=1+1`, `+1`, `-1`, `@cmd` нейтрализуются; путь и имя файла корректны; `npm run export:leads` exit 0",
+    "depends_on": [
+      "1.1"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "backend/src/scripts/exportLeads.ts",
+      "backend/test/export.test.ts"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Тесты: запятые/кавычки/переводы строк экранируются; `=1+1`, `+1`, `-1`, `@cmd` нейтрализуются; путь и имя файла корректны; `npm run export:leads` exit 0"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "export tests pass, # fail 0"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": true,
+    "test_framework": "node:test",
+    "test_todo_list": [
+      "normal",
+      "boundary",
+      "error"
+    ],
+    "skip_tdd_reason": null
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T11:03:47.304Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 1.5"
+  ],
+  "tdd_red_log": ".claude/state/tdd-red-log/1.5.jsonl",
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/1.5.json"
+  }
+}

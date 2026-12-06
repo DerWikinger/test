@@ -1,0 +1,47 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T11:08:00Z",
+  "task": "1.5",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "csv-escaping",
+      "status": "pass",
+      "evidence": "npm test: commas, quotes, and newlines are escaped per RFC 4180"
+    },
+    {
+      "id": "formula-neutralization",
+      "status": "pass",
+      "evidence": "npm test: =1+1, +1, -1, @cmd and =SUM(A1,B1) are prefixed with an apostrophe"
+    },
+    {
+      "id": "bom-header",
+      "status": "pass",
+      "evidence": "npm test: output starts with UTF-8 BOM and contains id,name,email,message,createdAt"
+    },
+    {
+      "id": "path",
+      "status": "pass",
+      "evidence": "npm test: defaultExportPath uses a UTC YYYY-MM-DD filename"
+    },
+    {
+      "id": "cli",
+      "status": "pass",
+      "evidence": "npm run export:leads exit 0; wrote exports/leads-2026-12-06.csv"
+    },
+    {
+      "id": "typecheck",
+      "status": "pass",
+      "evidence": "npm run typecheck exit 0"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "The CSV export writes a header-only file when the database is empty.",
+      "recommendation": "Acceptable for an operator export; count is reported as 0."
+    }
+  ]
+}

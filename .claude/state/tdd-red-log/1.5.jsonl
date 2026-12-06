@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-06T11:05:49Z", "task_id": "1.5", "test_file": "backend/test/export.test.ts", "exit_code": 1, "framework": "node:test", "stderr_tail": "Cannot find module '../src/scripts/exportLeads.ts'", "cwd_hash": "8a275f7a04cd"}
