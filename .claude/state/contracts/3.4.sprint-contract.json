@@ -1,0 +1,95 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T12:23:57Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "3.4"
+  },
+  "task": {
+    "id": "3.4",
+    "title": "`[Closeout]` `[lane:gate]` `[tdd:skip:release-prep]` Финальная проверка и handoff: повторить typecheck/test/build/smoke, зафиксировать `CI: NOT RUN` (нет remote), собрать completion report",
+    "definition_of_done": "`npm run typecheck && npm test && npm run build && npm run smoke` exit 0; evidence-файлы существуют; report содержит `CI: NOT RUN` с причиной",
+    "depends_on": [
+      "3.2",
+      "3.3"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "Plans.md",
+      "README.md"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "`npm run typecheck && npm test && npm run build && npm run smoke` exit 0; evidence-файлы существуют; report содержит `CI: NOT RUN` с причиной"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "typecheck",
+        "command": "npm run typecheck",
+        "expected": "exit 0"
+      },
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "# fail 0"
+      },
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "exit 0"
+      },
+      {
+        "label": "smoke",
+        "command": "npm run smoke",
+        "expected": "exit 0"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "release-prep"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T12:23:58.038Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 3.4"
+  ],
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/3.4.json"
+  }
+}

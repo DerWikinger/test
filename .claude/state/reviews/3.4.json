@@ -1,0 +1,57 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T12:30:00Z",
+  "task": "3.4",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "typecheck",
+      "status": "pass",
+      "evidence": "out/evidence/final-typecheck.log exit 0"
+    },
+    {
+      "id": "tests",
+      "status": "pass",
+      "evidence": "out/evidence/final-test.log: 39 pass, 0 fail"
+    },
+    {
+      "id": "build",
+      "status": "pass",
+      "evidence": "out/evidence/final-build.log exit 0; frontend/dist created"
+    },
+    {
+      "id": "smoke",
+      "status": "pass",
+      "evidence": "out/evidence/final-smoke.log: 2 pass, 0 fail"
+    },
+    {
+      "id": "diff-check",
+      "status": "pass",
+      "evidence": "git diff --check exit 0; only a CRLF normalization warning"
+    },
+    {
+      "id": "ci",
+      "status": "pass",
+      "evidence": "CI: NOT RUN — no CI configured and no git remote"
+    },
+    {
+      "id": "plan",
+      "status": "pass",
+      "evidence": "Plans.md has 15 completed tasks and no unfinished required tasks"
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "out/evidence/final-summary.txt and per-task logs exist; out/ is gitignored"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "PM-owned actions remain: replace demo copy and privacy text, decide deployment/trust proxy, and optionally add CI and lint tooling.",
+      "recommendation": "Track these as PM decisions, not code gaps."
+    }
+  ]
+}
