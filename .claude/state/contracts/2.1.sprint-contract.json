@@ -1,0 +1,91 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T11:11:20Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "2.1"
+  },
+  "task": {
+    "id": "2.1",
+    "title": "`[UI scaffold]` `[lane:gate]` `[tdd:skip:ui-scaffold]` Vite config (root `frontend`, `outDir: dist`, proxy `/api` → `http://127.0.0.1:<PORT>`, `strictPort`), `index.html` с `lang=\"ru\"`, Tailwind browser CDN, meta/OG/favicon, React entry, esbuild `jsx: \"automatic\"`",
+    "definition_of_done": "`npm run build` exit 0; `frontend/dist/index.html` содержит `lang=\"ru\"`, CDN-скрипт и root div; dev server на 5173 отвечает 200; `@vitejs/plugin-react` отсутствует в зависимостях",
+    "depends_on": [
+      "0.1"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "vite.config.ts",
+      "frontend/index.html",
+      "frontend/public/favicon.svg",
+      "frontend/src/main.tsx",
+      "frontend/src/App.tsx",
+      "frontend/tsconfig.json",
+      "frontend/src/main.ts"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "`npm run build` exit 0; `frontend/dist/index.html` содержит `lang=\"ru\"`, CDN-скрипт и root div; dev server на 5173 отвечает 200; `@vitejs/plugin-react` отсутствует в зависимостях"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "frontend/dist/index.html exists"
+      }
+    ],
+    "browser_validation": [
+      {
+        "id": "browser-smoke",
+        "description": "`npm run build` exit 0; `frontend/dist/index.html` содержит `lang=\"ru\"`, CDN-скрипт и root div; dev server на 5173 отвечает 200; `@vitejs/plugin-react` отсутствует в зависимостях",
+        "required_artifacts": [
+          "trace",
+          "screenshot",
+          "ui-flow-log"
+        ]
+      }
+    ],
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "ui-scaffold"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 5,
+    "browser_mode": "scripted",
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T11:11:20.542Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 2.1"
+  ]
+}

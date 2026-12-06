@@ -1,0 +1,47 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T11:22:00Z",
+  "task": "2.1",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "build",
+      "status": "pass",
+      "evidence": "npm run build exit 0; frontend/dist/index.html and hashed asset created"
+    },
+    {
+      "id": "html",
+      "status": "pass",
+      "evidence": "dist index has lang=ru, Tailwind browser CDN script, and #root"
+    },
+    {
+      "id": "dev-server",
+      "status": "pass",
+      "evidence": "Vite dev server on http://127.0.0.1:5173/ returned 200 with #root; out/evidence/2.1-dev.log"
+    },
+    {
+      "id": "proxy",
+      "status": "pass",
+      "evidence": "vite.config.ts proxies /api to http://127.0.0.1:$PORT and uses strictPort"
+    },
+    {
+      "id": "no-plugin-react",
+      "status": "pass",
+      "evidence": "package.json has no @vitejs/plugin-react; Vite 8 uses automatic JSX for .tsx"
+    },
+    {
+      "id": "typecheck",
+      "status": "pass",
+      "evidence": "npm run typecheck exit 0"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "Without @vitejs/plugin-react there is no React Fast Refresh; Vite falls back to full reload.",
+      "recommendation": "Acceptable for MVP; add the plugin only with explicit dependency approval."
+    }
+  ]
+}
