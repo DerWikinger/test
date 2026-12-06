@@ -1,0 +1,150 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T05:04:57Z",
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md (product contract, created 2026-12-05)",
+    "Plans.md task 0.1 and Phase 0 purpose",
+    "Node v26.14.0, npm 11.21.3, ABI 147, strip-only TypeScript verified locally",
+    "npm versions checked: express 5.3.0, better-sqlite3 13.2.0, react 19.3.1, vite 8.4.1, typescript 7.0.2",
+    "Subagent reviews: Product, Architecture, Security, QA/Skeptic (all conditional adopt)"
+  ],
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "0.1"
+  },
+  "task": {
+    "id": "0.1",
+    "title": "`[Setup]` `[lane:gate]` `[tdd:skip:scaffold-config]` Корневой `package.json` (type module, engines >=26), `tsconfig.base.json`, backend/frontend tsconfig, `.gitignore`, `.env.example`, README-каркас, npm scripts (`dev:api`, `dev:web`, `typecheck`, `test`, `build`, `start`, `smoke`, `export:leads`). Зависимости строго по allowlist",
+    "definition_of_done": "`npm install` exit 0; `npm run typecheck` exit 0; `npm test` находит и запускает тривиальный `.ts`-тест с `# fail 0`; `git status --porcelain` не показывает `node_modules/`, `data/`, `out/`, `dist/`, `.env`",
+    "depends_on": [],
+    "status_at_generation": "cc:WIP",
+    "declared_scope": [
+      "package.json",
+      "package-lock.json",
+      "tsconfig.base.json",
+      "backend/tsconfig.json",
+      "frontend/tsconfig.json",
+      "backend/src/config.ts",
+      "backend/src/index.ts",
+      "backend/test/setup.test.ts",
+      "frontend/src/main.ts",
+      ".gitignore",
+      ".env.example",
+      "README.md"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-package",
+        "source": "Plans.md.DoD",
+        "description": "`package.json` exists with `type: module`, `engines.node >= 26`, and exactly the approved dependency allowlist."
+      },
+      {
+        "id": "dod-tsconfig",
+        "source": "Plans.md.DoD",
+        "description": "`tsconfig.base.json`, `backend/tsconfig.json`, and `frontend/tsconfig.json` exist with strict mode, `erasableSyntaxOnly`, `verbatimModuleSyntax`, and `.ts`-extension imports enabled."
+      },
+      {
+        "id": "dod-hygiene",
+        "source": "Plans.md.DoD",
+        "description": "`.gitignore` excludes `node_modules/`, `frontend/dist/`, `data/`, `exports/`, `out/`, `.env`, `*.db`, `*.db-wal`, `*.db-shm`; `.env.example` contains only non-secret defaults."
+      },
+      {
+        "id": "dod-install",
+        "source": "Plans.md.DoD",
+        "description": "`npm install` exits 0 and creates `package-lock.json`."
+      },
+      {
+        "id": "dod-typecheck",
+        "source": "Plans.md.DoD",
+        "description": "`npm run typecheck` exits 0 with zero diagnostics."
+      },
+      {
+        "id": "dod-test",
+        "source": "Plans.md.DoD",
+        "description": "`npm test` discovers and runs a trivial `.ts` test and reports `# fail 0`."
+      },
+      {
+        "id": "dod-ignored",
+        "source": "Plans.md.DoD",
+        "description": "`git status --porcelain` does not list `node_modules/`, `data/`, `out/`, `frontend/dist/`, or `.env`."
+      },
+      {
+        "id": "dod-scripts",
+        "source": "Plans.md.DoD",
+        "description": "npm scripts `dev:api`, `dev:web`, `typecheck`, `test`, `build`, `start`, `smoke`, `export:leads` are declared."
+      }
+    ],
+    "non_goals": [
+      {
+        "description": "No Express app, routes, database module, validation, export logic, or frontend landing UI in this setup task."
+      },
+      {
+        "description": "No dependencies outside the approved allowlist; no @vitejs/plugin-react."
+      },
+      {
+        "description": "No Docker, Prisma, ORM, auth, analytics, email, or CI workflow."
+      }
+    ],
+    "runtime_validation": [
+      {
+        "label": "install",
+        "command": "npm install",
+        "expected": "exit 0; package-lock.json created"
+      },
+      {
+        "label": "typecheck",
+        "command": "npm run typecheck",
+        "expected": "exit 0; no diagnostics"
+      },
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "exit 0; # fail 0"
+      },
+      {
+        "label": "ignored-artifacts",
+        "command": "git status --porcelain",
+        "expected": "no node_modules/, data/, out/, frontend/dist/, or .env entries"
+      }
+    ],
+    "browser_validation": [],
+    "browser_mode": "scripted",
+    "route": "static",
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [
+      "A trivial .ts test is discovered and passes."
+    ],
+    "skip_tdd_reason": "scaffold-config"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "approved_at": "2026-12-06T05:05:00Z",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq is unavailable in this environment; enrich/ensure scripts could not run. Contract enriched manually and manually checked against ensure-sprint-contract-ready.sh conditions.",
+      "Plan approved by user on 2026-12-05 via ExitPlanMode."
+    ],
+    "gaps": [],
+    "followups": []
+  }
+}

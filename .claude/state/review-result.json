@@ -1,0 +1,92 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T05:28:04Z",
+  "verdict": "APPROVE",
+  "browser_verdict": null,
+  "reviewer_profile": "static",
+  "task": "0.1",
+  "type": "static",
+  "commit_hash": null,
+  "execution": {
+    "route": "static",
+    "mode": "static",
+    "tool_matcher": null,
+    "browser_mode": "scripted",
+    "required_artifacts": [],
+    "instructions": []
+  },
+  "calibration": null,
+  "checks": [
+    {
+      "id": "dod-package",
+      "status": "pass",
+      "evidence": "package.json:5 type=module; :6-8 engines.node >=26; :10-17 all required scripts; :19-33 allowlist dependencies only"
+    },
+    {
+      "id": "dod-tsconfig",
+      "status": "pass",
+      "evidence": "tsconfig.base.json:4,9,10 strict/erasableSyntaxOnly/verbatimModuleSyntax; backend/tsconfig.json:4-7 NodeNext/allowImportingTsExtensions/noEmit; frontend/tsconfig.json:7-10 Bundler/allowImportingTsExtensions/noEmit"
+    },
+    {
+      "id": "dod-hygiene",
+      "status": "pass",
+      "evidence": ".gitignore:1-9 covers node_modules, frontend/dist, data, exports, out, .env, *.db*; .env.example has only non-secret defaults"
+    },
+    {
+      "id": "dod-install",
+      "status": "pass",
+      "evidence": "npm install exit 0; 103 packages; 0 vulnerabilities; package-lock.json created"
+    },
+    {
+      "id": "dod-typecheck",
+      "status": "pass",
+      "evidence": "npm run typecheck exit 0 with zero diagnostics"
+    },
+    {
+      "id": "dod-test",
+      "status": "pass",
+      "evidence": "npm test: 1 pass, 0 fail; backend/test/setup.test.ts discovered via backend/test/**/*.test.ts"
+    },
+    {
+      "id": "dod-ignored",
+      "status": "pass",
+      "evidence": "git status --porcelain shows no node_modules, data, out, frontend/dist, or .env entries; ignore rules verified for data/ and frontend/dist/"
+    },
+    {
+      "id": "dod-scripts",
+      "status": "pass",
+      "evidence": "package.json declares dev:api, dev:web, typecheck, test, build, start, smoke, export:leads"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "minor",
+      "issue": "spec.md:98 uses `npm run export-leads`, while package.json:17, README.md:42 and Plans.md task 1.5 use `export:leads`",
+      "file": "spec.md",
+      "line_start": 98,
+      "recommendation": "Align spec.md to `export:leads` in task 3.3; non-blocking because export is not implemented in 0.1 and spec.md is PM-owned"
+    },
+    {
+      "severity": "recommendation",
+      "issue": "root vite.config.ts is not included in any tsconfig include",
+      "file": "frontend/tsconfig.json",
+      "recommendation": "Add vite.config.ts to a tsconfig include or accept it as unchecked in task 2.1"
+    },
+    {
+      "severity": "recommendation",
+      "issue": "README lists build/smoke commands that cannot run until tasks 2.1 and 3.1",
+      "file": "README.md",
+      "line_start": 30,
+      "recommendation": "Expected until 2.1/3.1/3.3; keep skeleton note accurate"
+    }
+  ],
+  "recommendations": [
+    "Treat .claude/session and .claude/state runtime artifacts as harness files, not 0.1 source, in the 3.2 scope check."
+  ],
+  "notes": [
+    "Reviewer was read-only and did not read .env or secrets.",
+    "Runtime evidence was supplied from commands actually run in this session.",
+    "AI residuals scan could not run meaningfully because ripgrep is unavailable (warning rg_not_found); not a verdict input."
+  ]
+}
