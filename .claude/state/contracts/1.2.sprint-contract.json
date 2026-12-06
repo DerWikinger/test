@@ -1,0 +1,86 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T10:39:42Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "1.2"
+  },
+  "task": {
+    "id": "1.2",
+    "title": "`[API]` `[lane:gate]` `[tdd:required]` `createApp(db)`, `POST /api/leads`, `GET /api/health`, JSON 404 для неизвестных `/api/*`; honeypot → fake 201 без вставки; in-memory dedupe по `requestId` (TTL 10 мин)",
+    "definition_of_done": "Route-тесты на `:memory:` DB через `app.listen(0)` + `fetch`: 201 valid; 400 invalid matrix; honeypot 201 и 0 строк; повтор `requestId` → 1 строка; health 200 `{status:\"ok\"}`; `/api/unknown` JSON 404; teardown закрывает server и DB",
+    "depends_on": [
+      "1.1"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "backend/src/app.ts",
+      "backend/src/routes",
+      "backend/src/lib/dedupe.ts",
+      "backend/test/api.test.ts"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Route-тесты на `:memory:` DB через `app.listen(0)` + `fetch`: 201 valid; 400 invalid matrix; honeypot 201 и 0 строк; повтор `requestId` → 1 строка; health 200 `{status:\"ok\"}`; `/api/unknown` JSON 404; teardown закрывает server и DB"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "api tests pass, # fail 0"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": true,
+    "test_framework": "node:test",
+    "test_todo_list": [
+      "normal",
+      "boundary",
+      "error"
+    ],
+    "skip_tdd_reason": null
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T10:39:42.577Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 1.2"
+  ],
+  "tdd_red_log": ".claude/state/tdd-red-log/1.2.jsonl",
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/1.2.json"
+  }
+}
