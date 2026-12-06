@@ -1,0 +1,85 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T10:25:17Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "0.2"
+  },
+  "task": {
+    "id": "0.2",
+    "title": "`[DB]` `[lane:gate]` `[tdd:required]` Модуль БД: `openDb`, идемпотентная инициализация схемы (`user_version` + `CREATE TABLE IF NOT EXISTS`), WAL/busy_timeout, prepared insert/count/export query, путь из конфига",
+    "definition_of_done": "Тесты: двойная инициализация не падает; insert/select/count работают; SQL только prepared с bound-параметрами; `npm test` PASS",
+    "depends_on": [
+      "0.2-spike"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "backend/src/db/index.ts",
+      "backend/src/db/schema.sql",
+      "backend/test/db.test.ts"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Тесты: двойная инициализация не падает; insert/select/count работают; SQL только prepared с bound-параметрами; `npm test` PASS"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "db tests pass, # fail 0"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": true,
+    "test_framework": "node:test",
+    "test_todo_list": [
+      "normal",
+      "boundary",
+      "error"
+    ],
+    "skip_tdd_reason": null
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T10:25:18.412Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 0.2"
+  ],
+  "tdd_red_log": ".claude/state/tdd-red-log/0.2.jsonl",
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/0.2.json"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T10:29:00Z",
+  "task": "0.2",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "schema-idempotent",
+      "status": "pass",
+      "evidence": "npm test: schema initialization is idempotent"
+    },
+    {
+      "id": "insert-persist",
+      "status": "pass",
+      "evidence": "npm test: insertLead persists normalized values and an ISO timestamp"
+    },
+    {
+      "id": "restart",
+      "status": "pass",
+      "evidence": "npm test: file database survives close and reopen"
+    },
+    {
+      "id": "typecheck",
+      "status": "pass",
+      "evidence": "npm run typecheck exit 0"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "recommendation",
+      "issue": "listLeads returns all rows; the export task can reuse it with a date-ordered query.",
+      "recommendation": "Keep the export query separate and ordered by id for deterministic CSV output."
+    }
+  ]
+}
