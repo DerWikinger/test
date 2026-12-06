@@ -50,3 +50,24 @@
 - （必要に応じて追記）
 
 ---
+
+## セッション: 2026-12-05T16:58:25Z
+
+- session_id: `session-1796482052997253200`
+- project: `test`
+- branch: `unknown`
+- started_at: `2026-12-05T14:47:31Z`
+- ended_at: `2026-12-05T16:58:25Z`
+- duration_minutes: 130
+- changes: 0
+
+### 変更ファイル
+- （なし）
+
+### 重要な変更（important=true）
+- （なし）
+
+### 次回への引き継ぎ（任意）
+- （必要に応じて追記）
+
+---
