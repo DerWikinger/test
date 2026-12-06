@@ -1,0 +1,50 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-06T11:58:00Z",
+  "task": "3.1",
+  "verdict": "APPROVE",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "served-build",
+      "status": "pass",
+      "evidence": "smoke: GET / 200, #root and Tailwind browser CDN present, hashed JS asset 200"
+    },
+    {
+      "id": "health",
+      "status": "pass",
+      "evidence": "smoke: GET /api/health 200 {status:ok}"
+    },
+    {
+      "id": "valid-invalid-honeypot",
+      "status": "pass",
+      "evidence": "smoke: valid 201 and one row; invalid 400 no new row; honeypot 201 no new row"
+    },
+    {
+      "id": "api-404-and-data-isolation",
+      "status": "pass",
+      "evidence": "smoke: /api/unknown JSON 404; /data/leads.db 404"
+    },
+    {
+      "id": "restart-persistence",
+      "status": "pass",
+      "evidence": "smoke: file DB reopened with the stored lead count preserved"
+    },
+    {
+      "id": "cleanup",
+      "status": "pass",
+      "evidence": "smoke suite exits 0; server and DB closed in test teardown"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "minor",
+      "issue": "SIGINT/SIGTERM wiring in backend/src/index.ts is not exercised by an automated signal test on Windows; the shared close path is covered and the handlers are code-inspected.",
+      "recommendation": "Optional: add a child-process signal test on a non-Windows runner."
+    }
+  ],
+  "notes": [
+    "TDD skip reason recorded: smoke-verification-existing-behavior. The task adds an E2E suite over already implemented behavior; an artificial failing-first assertion would not prove new behavior."
+  ]
+}

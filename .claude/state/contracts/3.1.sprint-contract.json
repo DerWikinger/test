@@ -1,0 +1,88 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-06T11:42:55Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "3.1"
+  },
+  "task": {
+    "id": "3.1",
+    "title": "`[Smoke]` `[lane:gate]` `[tdd:required]` E2E smoke: `npm run build`, старт на ephemeral port с temp DB, `GET /` + asset, health, valid/invalid POST, row count, honeypot 0 строк, cleanup",
+    "definition_of_done": "`npm run smoke` exit 0; evidence `out/evidence/smoke.log`; после завершения нет живых server/DB handles",
+    "depends_on": [
+      "1.4",
+      "2.3"
+    ],
+    "status_at_generation": "cc:TODO",
+    "declared_scope": [
+      "smoke/smoke.test.ts"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "`npm run smoke` exit 0; evidence `out/evidence/smoke.log`; после завершения нет живых server/DB handles"
+      }
+    ],
+    "non_goals": [],
+    "runtime_validation": [
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "exit 0"
+      },
+      {
+        "label": "smoke",
+        "command": "npm run smoke",
+        "expected": "exit 0"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": true,
+    "test_framework": "node:test",
+    "test_todo_list": [
+      "normal",
+      "boundary",
+      "error"
+    ],
+    "skip_tdd_reason": "smoke-verification-existing-behavior"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-06T11:42:56.727Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 3.1"
+  ],
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/3.1.json"
+  }
+}

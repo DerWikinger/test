@@ -43,5 +43,8 @@
       "issue": "The form is a static shell with preventDefault; state, validation, and submit behavior land in 2.3.",
       "recommendation": "Keep the content and markup stable while adding the form state machine."
     }
+  ],
+  "notes": [
+    "Independent review initially returned REQUEST_CHANGES for a hardcoded benefits heading; fixed in d6ba54e and re-reviewed APPROVE."
   ]
 }

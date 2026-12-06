@@ -48,5 +48,8 @@
       "issue": "Server 400 field errors are collapsed to a generic Russian error on the client.",
       "recommendation": "Acceptable because client validation catches the same field rules; keep server as source of truth."
     }
+  ],
+  "notes": [
+    "Independent review requested moving the honeypot label, focusing the success panel, and mapping 400 field errors; fixed in d6ba54e and re-reviewed APPROVE."
   ]
 }
