@@ -9,9 +9,11 @@ out/
 *.db-shm
 
 # Harness runtime state (regenerated every session)
-.claude/sessions/leases/
-.claude/sessions/live-sessions/
+.claude/sessions/
 .claude/state/sessions/
 .claude/state/audit/
+.claude/state/tdd-red-log/
+.claude/state/views/
 .claude/state/*.jsonl
 .claude/state/*.json
+*-notification.md

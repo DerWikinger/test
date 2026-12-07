@@ -1,1 +1,0 @@
-{"timestamp": "2026-12-06T11:33:41Z", "task_id": "2.3", "test_file": "frontend/test/validation.test.ts", "exit_code": 1, "framework": "node:test", "stderr_tail": "Cannot find module '../src/lib/validation.ts'", "cwd_hash": "8a275f7a04cd"}
