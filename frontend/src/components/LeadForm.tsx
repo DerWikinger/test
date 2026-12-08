@@ -48,6 +48,23 @@ function mapServerErrors(payload: ApiErrorPayload): LeadFormErrors {
   return errors;
 }
 
+function FieldError({
+  id,
+  message,
+}: {
+  id: string;
+  message: string;
+}): ReactElement {
+  return (
+    <p id={id} role="alert" className="stage-error-text">
+      <span aria-hidden="true" className="stage-error-mark">
+        ⚠
+      </span>
+      <span>{message}</span>
+    </p>
+  );
+}
+
 export default function LeadForm(): ReactElement {
   const [values, setValues] = useState<LeadFormValues>({
     name: "",
@@ -150,35 +167,35 @@ export default function LeadForm(): ReactElement {
       <div
         ref={successRef}
         tabIndex={-1}
-        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 outline-none sm:p-8"
+        className="stage-success-panel p-6 outline-none sm:p-8"
         role="status"
         aria-live="polite"
+        data-status="success"
       >
-        <h2 className="text-2xl font-semibold text-emerald-900">
+        <h2 className="text-2xl font-semibold">
           {content.form.successTitle}
         </h2>
-        <p className="mt-2 text-emerald-800">{content.form.successText}</p>
+        <p className="mt-2">{content.form.successText}</p>
       </div>
     );
   }
 
   return (
     <form
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      className="stage-panel rounded-2xl p-6 sm:p-8"
       onSubmit={(event) => {
         void handleSubmit(event);
       }}
       noValidate
+      aria-busy={status === "submitting"}
+      data-status={status}
     >
       <h2 className="text-2xl font-semibold">{content.form.title}</h2>
-      <p className="mt-2 text-slate-600">{content.form.text}</p>
+      <p className="stage-secondary mt-2">{content.form.text}</p>
 
       <div className="mt-6 space-y-4">
         <div>
-          <label
-            htmlFor="lead-name"
-            className="block text-sm font-medium text-slate-700"
-          >
+          <label htmlFor="lead-name" className="stage-label">
             {content.form.nameLabel}
           </label>
           <input
@@ -193,24 +210,18 @@ export default function LeadForm(): ReactElement {
             aria-invalid={errors.name !== undefined}
             aria-describedby={errors.name ? "lead-name-error" : undefined}
             required
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"
+            className="stage-input mt-1"
           />
           {errors.name !== undefined && (
-            <p
+            <FieldError
               id="lead-name-error"
-              role="alert"
-              className="mt-1 text-sm text-red-600"
-            >
-              {content.form.errors[errors.name]}
-            </p>
+              message={content.form.errors[errors.name]}
+            />
           )}
         </div>
 
         <div>
-          <label
-            htmlFor="lead-email"
-            className="block text-sm font-medium text-slate-700"
-          >
+          <label htmlFor="lead-email" className="stage-label">
             {content.form.emailLabel}
           </label>
           <input
@@ -228,24 +239,18 @@ export default function LeadForm(): ReactElement {
               errors.email ? "lead-email-error" : undefined
             }
             required
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"
+            className="stage-input mt-1"
           />
           {errors.email !== undefined && (
-            <p
+            <FieldError
               id="lead-email-error"
-              role="alert"
-              className="mt-1 text-sm text-red-600"
-            >
-              {content.form.errors[errors.email]}
-            </p>
+              message={content.form.errors[errors.email]}
+            />
           )}
         </div>
 
         <div>
-          <label
-            htmlFor="lead-message"
-            className="block text-sm font-medium text-slate-700"
-          >
+          <label htmlFor="lead-message" className="stage-label">
             {content.form.messageLabel}
           </label>
           <textarea
@@ -260,16 +265,13 @@ export default function LeadForm(): ReactElement {
             aria-describedby={
               errors.message ? "lead-message-error" : undefined
             }
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"
+            className="stage-input mt-1"
           />
           {errors.message !== undefined && (
-            <p
+            <FieldError
               id="lead-message-error"
-              role="alert"
-              className="mt-1 text-sm text-red-600"
-            >
-              {content.form.errors[errors.message]}
-            </p>
+              message={content.form.errors[errors.message]}
+            />
           )}
         </div>
 
@@ -290,10 +292,10 @@ export default function LeadForm(): ReactElement {
         </div>
 
         {status === "error" && serverError !== null && (
-          <p
-            role="alert"
-            className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
-          >
+          <p role="alert" className="stage-error-panel px-3 py-2 text-sm">
+            <span aria-hidden="true" className="stage-error-mark">
+              ⚠{" "}
+            </span>
             {serverError}
           </p>
         )}
@@ -301,7 +303,7 @@ export default function LeadForm(): ReactElement {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="w-full rounded-lg bg-orange-600 px-4 py-3 font-semibold text-white transition hover:bg-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 disabled:cursor-not-allowed disabled:bg-orange-300"
+          className="stage-btn-accent w-full px-4 py-3"
         >
           {status === "submitting"
             ? content.form.submitting
@@ -310,12 +312,9 @@ export default function LeadForm(): ReactElement {
               : content.form.submit}
         </button>
 
-        <p className="text-xs leading-relaxed text-slate-500">
+        <p className="stage-muted text-sm leading-relaxed">
           {content.form.consent}{" "}
-          <a
-            href="#privacy"
-            className="underline decoration-orange-400 underline-offset-2 hover:text-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
-          >
+          <a href="#privacy" className="stage-link">
             {content.form.privacyLink}
           </a>
         </p>
