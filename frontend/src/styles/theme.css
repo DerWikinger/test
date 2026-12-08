@@ -34,8 +34,6 @@
   --scene-scrim-top: 0.28;
   --scene-scrim-bottom: 0.52;
   --scene-vignette: 0.7;
-  --hero-scrim-strong: 0.44;
-  --hero-scrim-edge: 0.2;
   --stage-fallback-glow: #3a1d07;
 
   /* Focus ring */
@@ -123,8 +121,7 @@ body::before {
   will-change: opacity, transform;
 }
 
-/* Scene scrim + vignette. Keeps the photo visible across the page; the
-   stronger text-zone scrim lives on .stage-hero::before. */
+/* Scene scrim + vignette keep the photo visible across the page. */
 body::after {
   content: "";
   position: fixed;
@@ -145,36 +142,9 @@ body::after {
     );
 }
 
-/* Hero text-zone scrim: >= 0.85 behind the copy, thinning toward the empty
-   right edge on wide screens so the photo stays visible. */
 .stage-hero {
   position: relative;
   isolation: isolate;
-}
-
-.stage-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(10, 10, 10, 0.465) 0%,
-    rgba(10, 10, 10, var(--hero-scrim-strong)) 78%,
-    rgba(10, 10, 10, var(--hero-scrim-edge)) 100%
-  );
-}
-
-@media (max-width: 1023px) {
-  .stage-hero::before {
-    background: linear-gradient(
-      180deg,
-      rgba(10, 10, 10, 0.46) 0%,
-      rgba(10, 10, 10, var(--hero-scrim-strong)) calc(100% - 64px),
-      rgba(10, 10, 10, 0.3) 100%
-    );
-  }
 }
 
 @keyframes stage-sweep {
