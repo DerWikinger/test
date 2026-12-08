@@ -19,7 +19,8 @@ Landing MVP: одностраничный русскоязычный ленди�
 только на запись и локальная SQLite. 15 задач в 4 фазах. Стек и границы
 зафиксированы в `spec.md`; зависимости — в allowlist плана. Phase 0–3
 завершены: 15 задач в `cc:完了`, review verdict APPROVE. Phase 4 завершена:
-визуальная тема сцены рок-концерта 80-х, 6 задач в `cc:完了`.
+визуальная тема сцены рок-концерта 80-х и фикс видимости фона (4.7),
+7 задач в `cc:完了`.
 
 Spec delta: создан root `spec.md` (Purpose, Users, Core Rules, API/Data,
 Non-Goals, Open Decisions).
@@ -96,6 +97,7 @@ Purpose: перевести лендинг на тёмную визуальну�
 | 4.4 | `[Form]` `[lane:gate]` `[tdd:skip:ui-styling]` Стилизовать LeadForm: спокойная непрозрачная панель, поля/лейблы/ошибки, состояния idle/submitting/success/error, disabled; сохранить `aria-describedby`, `aria-invalid`, `role="alert"`, фокус на success; `aria-busy` для submitting; honeypot остаётся off-screen, `tabIndex={-1}`, `aria-hidden`; ошибки различимы не только цветом | `npm test` PASS; скриншоты idle/focus/error/submitting/success, image-blocked, reduced-motion; Tab-обход пропускает honeypot; axe/Lighthouse без новых нарушений; контраст state-панелей в evidence; 200% zoom и text-spacing без потери контента | 4.3 | cc:完了 [0d78924] |
 | 4.5 | `[Content]` `[lane:gate]` `[tdd:skip:content-tone]` Адаптировать тон только по allowlist: `hero.eyebrow/title/text`, `benefitsTitle`, `benefits[].title/text`, `offer.title/text`; заморожены `brand`, подписи CTA, все `form.*`, `privacy.*`, `footer.*` (включая демо-дисклеймер и плейсхолдер политики); без новых обещаний, дефицита и отсылок к билетам | Diff `content.ts` затрагивает только allowlist; замороженные строки байт-в-байт идентичны; все строки на русском; `npm test` PASS; список изменённых строк в evidence | - | cc:完了 [c441f03] |
 | 4.6 | `[Verification]` `[lane:gate]` `[tdd:skip:test-hardening]` Расширить smoke: собранный CSS темы и `/stage-bg.webp` отдаются 200; прогнать typecheck/test/build/smoke; собрать evidence (контраст, скриншоты, keyboard-обход); обновить README (тема, ассеты, ограничение iOS-эмуляции); выполнить `harness-review` до APPROVE | `npm run typecheck && npm test && npm run build && npm run smoke` exit 0; smoke проверяет CSS и фото 200; review verdict APPROVE; evidence-файлы существуют; README содержит тему, таблицу ассетов и честное ограничение проверки Safari | 4.3, 4.4, 4.5 | cc:完了 [9ffcb62] |
+| 4.7 | `[Fix]` `[lane:gate]` `[tdd:skip:ui-styling]` Вернуть видимость фонового фото (жалоба PM: «сплошная заливка»): глобальный scrim только приглушает сцену (0.28–0.52), hero получает отдельный scrim ≥0.85 только в зоне текста — на ≥1024 px горизонтальный градиент, на <1024 px вертикальный с ослаблением только в нижнем отступе. Палитра и контент не меняются | На 1280 px фото сцены видно в hero, фон не сплошной; контраст текста в зоне текста ≥4.5:1; 375/768/1280 без горизонтального скролла; `npm run typecheck && npm test && npm run build && npm run smoke` exit 0; скриншоты и контраст в evidence | 4.6 | cc:完了 [1b0c406] |
 
 ---
 

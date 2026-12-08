@@ -1,0 +1,121 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-08T13:00:59Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "4.7"
+  },
+  "task": {
+    "id": "4.7",
+    "title": "`[Fix]` `[lane:gate]` `[tdd:skip:ui-styling]` Вернуть видимость фонового фото: глобальный scrim только приглушает сцену (0.28–0.52), hero получает отдельный scrim ≥0.85 только в зоне текста — на ≥1024 px горизонтальный градиент, на <1024 px вертикальный с ослаблением только в нижнем отступе. Палитра и контент не меняются",
+    "definition_of_done": "На 1280 px фото сцены видно в hero, фон не сплошной; контраст текста в зоне текста ≥4.5:1; 375/768/1280 без горизонтального скролла; `npm run typecheck && npm test && npm run build && npm run smoke` exit 0; скриншоты и контраст в evidence",
+    "depends_on": [
+      "4.6"
+    ],
+    "status_at_generation": "cc:WIP",
+    "declared_scope": [
+      "frontend/src/styles/theme.css",
+      "frontend/src/components/LandingPage.tsx",
+      "Plans.md",
+      "out/evidence/"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Photo visible in hero at 1280 (not a solid fill); text-zone contrast >=4.5:1; no horizontal scroll at 375/768/1280; full gate exit 0; screenshots and contrast in evidence"
+      },
+      {
+        "id": "spec-scrim",
+        "source": "spec.md.Visual Design",
+        "description": "Text zone keeps scrim opacity >=0.85; no background-attachment: fixed; palette/content unchanged"
+      }
+    ],
+    "non_goals": [
+      "changing palette tokens, copy or form",
+      "new dependencies",
+      "replacing the photo"
+    ],
+    "runtime_validation": [
+      {
+        "label": "typecheck",
+        "command": "npm run typecheck",
+        "expected": "exit 0"
+      },
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "# fail 0"
+      },
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "exit 0"
+      },
+      {
+        "label": "smoke",
+        "command": "npm run smoke",
+        "expected": "# fail 0"
+      },
+      {
+        "label": "responsive",
+        "command": "headless Chrome at 375/768/1280",
+        "expected": "scrollWidth <= innerWidth"
+      }
+    ],
+    "browser_validation": [
+      {
+        "command": "headless Chromium screenshots",
+        "expected": "out/evidence/4.7-final-*.png"
+      }
+    ],
+    "risk_flags": [
+      "ux-regression"
+    ],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "ui-styling"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "browser",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead.",
+      "Generated via direct file write because run-harness-subcommand resolves bin/harness-win32-amd64 while the shipped binary is harness-windows-amd64.exe."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-08T13:00:59Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 4.7",
+    "out/evidence/diag-bg.log",
+    "out/evidence/4.7-verification.txt"
+  ],
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/4.7.json",
+    "reviewed_at": "2026-12-08T13:21:33Z"
+  }
+}

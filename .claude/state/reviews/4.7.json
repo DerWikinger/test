@@ -1,0 +1,53 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-08T13:21:33Z",
+  "task": "4.7",
+  "verdict": "APPROVE",
+  "type": "code",
+  "reviewer_profile": "browser",
+  "checks": [
+    {
+      "id": "dod-photo-visible",
+      "status": "pass",
+      "evidence": "4.7-final-1280.png shows a non-solid warm stage texture; 375/768 show the photo strip in the hero bottom band"
+    },
+    {
+      "id": "spec-scrim-text-zone",
+      "status": "pass",
+      "evidence": "hero scrim 0.88 through all text (desktop to 78%, mobile to calc(100% - 64px)); lighter fade only where no text exists"
+    },
+    {
+      "id": "contrast",
+      "status": "pass",
+      "evidence": "out/evidence/4.7-contrast.txt: primary 14.31:1, secondary 10.11:1, muted 5.83:1, focus 8.95:1"
+    },
+    {
+      "id": "responsive",
+      "status": "pass",
+      "evidence": "out/evidence/4.7-final-responsive.json: 375/375, 753<=768, 1265<=1280"
+    },
+    {
+      "id": "gate",
+      "status": "pass",
+      "evidence": "4.7-typecheck/test/build/smoke logs: 0, 39 pass, 0, 2 pass"
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "palette/content unchanged; no background-attachment; no new dependencies"
+    },
+    {
+      "id": "evidence-provenance",
+      "status": "pass",
+      "evidence": "after review: literal ${PREFIX}-final-* files renamed to 4.7-final-*, photo-layer diagnostic copied into out/evidence, capture script and evidence references corrected"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "minor",
+      "issue": "Evidence files were initially written with an unexpanded ${PREFIX} literal.",
+      "recommendation": "Fixed before closeout; the capture script now uses template literals for all output paths."
+    }
+  ]
+}
