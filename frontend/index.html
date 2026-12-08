@@ -3,18 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
     <title>Пульс — заявки без потерь</title>
     <meta
       name="description"
       content="Пульс собирает заявки с сайта в одном месте: без таблиц, потерянных писем и ручной сверки."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
     <meta property="og:title" content="Пульс — заявки без потерь" />
     <meta
       property="og:description"
       content="Один канал для заявок с сайта. Оставьте контакт — обсудим запуск."
     />
-    <meta name="theme-color" content="#f97316" />
+    <meta property="og:image" content="/stage-bg.webp" />
+    <meta
+      property="og:image:alt"
+      content="Сцена концерта: лучи света и дым над силуэтами публики"
+    />
+    <meta name="theme-color" content="#0a0a0a" />
+    <!-- Pre-hydration paint only; palette tokens live in src/styles/theme.css. -->
+    <style>
+      html,
+      body {
+        background-color: #0a0a0a;
+        color: #fafafa;
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   </head>

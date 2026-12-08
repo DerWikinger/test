@@ -1,0 +1,193 @@
+/*
+ * 80s hard-rock stage theme.
+ *
+ * This file is the single source of design tokens for the landing page.
+ * Palette values come from spec.md -> Visual Design. Do not add Tailwind
+ * `@theme` or `@apply` here; plain CSS only.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Palette */
+  --color-bg: #0a0a0a;
+  --color-panel: #141414;
+  --color-panel-raised: #1c1c1c;
+  --color-border: #3f3f46;
+  --color-text: #fafafa;
+  --color-text-secondary: #d4d4d8;
+  --color-text-muted: #a1a1aa;
+  --color-accent: #f59e0b;
+  --color-accent-strong: #fbbf24;
+  --color-on-accent: #0a0a0a;
+  --color-error: #f87171;
+  --color-error-text: #fecaca;
+  --color-error-bg: #3f0d0d;
+  --color-error-border: #7f1d1d;
+  --color-success-text: #bbf7d0;
+  --color-success-bg: #052e16;
+  --color-success-border: #166534;
+  --color-focus: #fbbf24;
+
+  /* Background layers */
+  --stage-bg-image: url("/stage-bg.webp");
+  --stage-scrim-opacity: 0.88;
+  --stage-vignette-opacity: 0.92;
+  --stage-fallback-glow: #3a1d07;
+
+  /* Focus ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+html {
+  background-color: var(--color-bg);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  /* Layers are anchored to the viewport by position: fixed, never by
+     background-attachment: fixed. */
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans",
+    sans-serif;
+  line-height: 1.6;
+}
+
+/* Photo layer. If the image is unavailable, the radial gradient below is
+   still painted, so the theme keeps its warm stage glow. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-color: var(--color-bg);
+  background-image:
+    var(--stage-bg-image),
+    radial-gradient(
+      120% 90% at 50% 0%,
+      var(--stage-fallback-glow) 0%,
+      #160d06 42%,
+      var(--color-bg) 78%
+    );
+  background-position: center, center;
+  background-size: cover, cover;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* Decorative spotlights/glow. Sits above the photo and below the scrim. */
+#root {
+  position: relative;
+}
+
+#root::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      28% 45% at 32% 12%,
+      rgba(245, 158, 11, 0.28) 0%,
+      rgba(245, 158, 11, 0) 70%
+    ),
+    radial-gradient(
+      24% 40% at 68% 8%,
+      rgba(251, 191, 36, 0.22) 0%,
+      rgba(251, 191, 36, 0) 68%
+    ),
+    radial-gradient(
+      45% 55% at 50% -5%,
+      rgba(255, 191, 100, 0.18) 0%,
+      rgba(255, 191, 100, 0) 72%
+    );
+  animation: stage-sweep 16s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+/* Scrim + vignette. The linear scrim stays at or above 0.85 opacity in
+   content zones so text keeps spec contrast over the photo. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      130% 110% at 50% 100%,
+      rgba(0, 0, 0, var(--stage-vignette-opacity)) 0%,
+      rgba(0, 0, 0, 0.62) 45%,
+      rgba(0, 0, 0, 0.2) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(10, 10, 10, 0.86) 0%,
+      rgba(10, 10, 10, var(--stage-scrim-opacity)) 45%,
+      rgba(10, 10, 10, 0.94) 100%
+    );
+}
+
+@keyframes stage-sweep {
+  from {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 0.9;
+    transform: translate3d(0, 1.5%, 0) scale(1.03);
+  }
+}
+
+/* Visible focus for every interactive element. */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root::before {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Keep borders and focus visible when the OS forces its own colors. */
+@media (forced-colors: active) {
+  html,
+  body {
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  body::before,
+  body::after,
+  #root::before {
+    background-image: none;
+    animation: none;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid Highlight;
+    outline-offset: var(--focus-ring-offset);
+  }
+}
