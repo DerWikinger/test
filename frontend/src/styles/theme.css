@@ -34,8 +34,8 @@
   --scene-scrim-top: 0.28;
   --scene-scrim-bottom: 0.52;
   --scene-vignette: 0.7;
-  --hero-scrim-strong: 0.88;
-  --hero-scrim-edge: 0.4;
+  --hero-scrim-strong: 0.44;
+  --hero-scrim-edge: 0.2;
   --stage-fallback-glow: #3a1d07;
 
   /* Focus ring */
@@ -160,7 +160,7 @@ body::after {
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(10, 10, 10, 0.93) 0%,
+    rgba(10, 10, 10, 0.465) 0%,
     rgba(10, 10, 10, var(--hero-scrim-strong)) 78%,
     rgba(10, 10, 10, var(--hero-scrim-edge)) 100%
   );
@@ -170,9 +170,9 @@ body::after {
   .stage-hero::before {
     background: linear-gradient(
       180deg,
-      rgba(10, 10, 10, 0.92) 0%,
+      rgba(10, 10, 10, 0.46) 0%,
       rgba(10, 10, 10, var(--hero-scrim-strong)) calc(100% - 64px),
-      rgba(10, 10, 10, 0.6) 100%
+      rgba(10, 10, 10, 0.3) 100%
     );
   }
 }
