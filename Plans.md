@@ -18,8 +18,8 @@ _harness_version: "4.3.3"
 Landing MVP: одностраничный русскоязычный лендинг с формой заявки, Express API
 только на запись и локальная SQLite. 15 задач в 4 фазах. Стек и границы
 зафиксированы в `spec.md`; зависимости — в allowlist плана. Phase 0–3
-завершены: 15 задач в `cc:完了`, review verdict APPROVE. Phase 4 добавляет
-визуальную тему сцены рок-концерта 80-х: 5 задач в `cc:完了`, 1 в `cc:TODO`.
+завершены: 15 задач в `cc:完了`, review verdict APPROVE. Phase 4 завершена:
+визуальная тема сцены рок-концерта 80-х, 6 задач в `cc:完了`.
 
 Spec delta: создан root `spec.md` (Purpose, Users, Core Rules, API/Data,
 Non-Goals, Open Decisions).
@@ -95,7 +95,7 @@ Purpose: перевести лендинг на тёмную визуальну�
 | 4.3 | `[Layout]` `[lane:gate]` `[tdd:skip:ui-styling]` Перевести LandingPage: header с непрозрачным scrim, hero на затемнении, benefits/offer/privacy/footer — тёмные панели и границы; CTA-пары (янтарная кнопка `#f59e0b` фон / `#0a0a0a` текст, вторичная контурная); убрать light-утилиты (`bg-white`, `bg-slate-50`, `text-slate-*`, `border-slate-*`, orange-rings), а не перекрывать их | Таблица контраста для всех пар fg/bg (основной/вторичный/приглушённый/акцент/фокус/disabled/худшая зона фото) ≥4.5:1 или ≥3:1 для крупного; видимый фокус на каждом интерактивном элементе; скриншоты 375/768/1280 без горизонтального скролла; build exit 0 | 4.2 | cc:完了 [9cd9152] |
 | 4.4 | `[Form]` `[lane:gate]` `[tdd:skip:ui-styling]` Стилизовать LeadForm: спокойная непрозрачная панель, поля/лейблы/ошибки, состояния idle/submitting/success/error, disabled; сохранить `aria-describedby`, `aria-invalid`, `role="alert"`, фокус на success; `aria-busy` для submitting; honeypot остаётся off-screen, `tabIndex={-1}`, `aria-hidden`; ошибки различимы не только цветом | `npm test` PASS; скриншоты idle/focus/error/submitting/success, image-blocked, reduced-motion; Tab-обход пропускает honeypot; axe/Lighthouse без новых нарушений; контраст state-панелей в evidence; 200% zoom и text-spacing без потери контента | 4.3 | cc:完了 [0d78924] |
 | 4.5 | `[Content]` `[lane:gate]` `[tdd:skip:content-tone]` Адаптировать тон только по allowlist: `hero.eyebrow/title/text`, `benefitsTitle`, `benefits[].title/text`, `offer.title/text`; заморожены `brand`, подписи CTA, все `form.*`, `privacy.*`, `footer.*` (включая демо-дисклеймер и плейсхолдер политики); без новых обещаний, дефицита и отсылок к билетам | Diff `content.ts` затрагивает только allowlist; замороженные строки байт-в-байт идентичны; все строки на русском; `npm test` PASS; список изменённых строк в evidence | - | cc:完了 [c441f03] |
-| 4.6 | `[Verification]` `[lane:gate]` `[tdd:skip:test-hardening]` Расширить smoke: собранный CSS темы и `/stage-bg.webp` отдаются 200; прогнать typecheck/test/build/smoke; собрать evidence (контраст, скриншоты, keyboard-обход); обновить README (тема, ассеты, ограничение iOS-эмуляции); выполнить `harness-review` до APPROVE | `npm run typecheck && npm test && npm run build && npm run smoke` exit 0; smoke проверяет CSS и фото 200; review verdict APPROVE; evidence-файлы существуют; README содержит тему, таблицу ассетов и честное ограничение проверки Safari | 4.3, 4.4, 4.5 | cc:TODO |
+| 4.6 | `[Verification]` `[lane:gate]` `[tdd:skip:test-hardening]` Расширить smoke: собранный CSS темы и `/stage-bg.webp` отдаются 200; прогнать typecheck/test/build/smoke; собрать evidence (контраст, скриншоты, keyboard-обход); обновить README (тема, ассеты, ограничение iOS-эмуляции); выполнить `harness-review` до APPROVE | `npm run typecheck && npm test && npm run build && npm run smoke` exit 0; smoke проверяет CSS и фото 200; review verdict APPROVE; evidence-файлы существуют; README содержит тему, таблицу ассетов и честное ограничение проверки Safari | 4.3, 4.4, 4.5 | cc:完了 [9ffcb62] |
 
 ---
 

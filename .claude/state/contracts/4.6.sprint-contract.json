@@ -1,0 +1,115 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-08T10:54:53Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "4.6"
+  },
+  "task": {
+    "id": "4.6",
+    "title": "`[Verification]` `[lane:gate]` `[tdd:skip:test-hardening]` Расширить smoke: собранный CSS темы и `/stage-bg.webp` отдаются 200; прогнать typecheck/test/build/smoke; собрать evidence (контраст, скриншоты, keyboard-обход); обновить README (тема, ассеты, ограничение iOS-эмуляции); выполнить `harness-review` до APPROVE",
+    "definition_of_done": "`npm run typecheck && npm test && npm run build && npm run smoke` exit 0; smoke проверяет CSS и фото 200; review verdict APPROVE; evidence-файлы существуют; README содержит тему, таблицу ассетов и честное ограничение проверки Safari",
+    "depends_on": [
+      "4.3",
+      "4.4",
+      "4.5"
+    ],
+    "status_at_generation": "cc:WIP",
+    "declared_scope": [
+      "smoke/smoke.test.ts",
+      "README.md",
+      "frontend/src/styles/theme.css",
+      "Plans.md",
+      "out/evidence/"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Full typecheck/test/build/smoke gate exit 0; smoke asserts theme CSS and photo are 200; review APPROVE; evidence exists; README covers theme, assets and the Safari verification limitation"
+      }
+    ],
+    "non_goals": [
+      "new features or copy changes",
+      "new npm dependencies",
+      "production deploy",
+      "real-device Safari testing"
+    ],
+    "runtime_validation": [
+      {
+        "label": "typecheck",
+        "command": "npm run typecheck",
+        "expected": "exit 0"
+      },
+      {
+        "label": "test",
+        "command": "npm test",
+        "expected": "# fail 0"
+      },
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "exit 0"
+      },
+      {
+        "label": "smoke",
+        "command": "npm run smoke",
+        "expected": "# fail 0 and CSS/image assertions pass"
+      }
+    ],
+    "browser_validation": [
+      {
+        "command": "headless Chromium final pass at 375/768/1280 + keyboard + zoom/text-spacing",
+        "expected": "out/evidence/4.6-final-*"
+      }
+    ],
+    "risk_flags": [
+      "ux-regression"
+    ],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "test-hardening"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "browser",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead.",
+      "Generated via direct file write because run-harness-subcommand resolves bin/harness-win32-amd64 while the shipped binary is harness-windows-amd64.exe."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-08T10:54:53Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 4.6",
+    "out/evidence/4.6-verification.txt",
+    "out/evidence/4.6-smoke.log"
+  ],
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/4.6.json",
+    "reviewed_at": "2026-12-08T11:00:35Z"
+  }
+}
