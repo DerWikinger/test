@@ -67,6 +67,32 @@ test("served build and API work end to end", async (t) => {
   assert.ok(assetPath, "hashed JS asset is referenced");
   assert.equal((await fetch(`${baseUrl}${assetPath}`)).status, 200);
 
+  const cssPath = html.match(/href="([^"]+\.css)"/)?.[1];
+  assert.ok(cssPath, "hashed CSS asset is referenced");
+  const cssResponse = await fetch(`${baseUrl}${cssPath}`);
+  assert.equal(cssResponse.status, 200);
+  assert.match(
+    cssResponse.headers.get("content-type") ?? "",
+    /text\/css/,
+  );
+  const css = await cssResponse.text();
+  assert.match(css, /--color-bg:#0a0a0a/);
+  assert.match(css, /url\(\/stage-bg\.webp\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(css, /background-attachment/);
+  assert.doesNotMatch(css, /@apply|@theme/);
+
+  const stageImage = await fetch(`${baseUrl}/stage-bg.webp`);
+  assert.equal(stageImage.status, 200);
+  assert.match(
+    stageImage.headers.get("content-type") ?? "",
+    /image\/webp/,
+  );
+  const imageBytes = new Uint8Array(await stageImage.arrayBuffer());
+  assert.ok(imageBytes.byteLength > 1000, "stage image is non-empty");
+  assert.equal(String.fromCharCode(...imageBytes.slice(0, 4)), "RIFF");
+  assert.equal(String.fromCharCode(...imageBytes.slice(8, 12)), "WEBP");
+
   const health = await fetch(`${baseUrl}/api/health`);
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { status: "ok" });
