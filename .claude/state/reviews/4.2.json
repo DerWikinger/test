@@ -1,0 +1,68 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-08T05:35:23Z",
+  "task": "4.2",
+  "verdict": "APPROVE",
+  "type": "code",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "dod-primary",
+      "status": "pass",
+      "evidence": "tokens only in theme.css; no @theme/@apply/background-attachment; image URL not in inline style; typecheck/build exit 0; built CSS and /stage-bg.webp served 200 (out/evidence/4.2-served.log)"
+    },
+    {
+      "id": "palette-from-spec",
+      "status": "pass",
+      "evidence": "theme.css :root matches spec.md Visual Design palette values"
+    },
+    {
+      "id": "background-layer",
+      "status": "pass",
+      "evidence": "body::before photo+fallback, #root::before spotlights, body::after scrim 0.86-0.94 + vignette; pointer-events none; z-index -3/-2/-1"
+    },
+    {
+      "id": "reduced-motion",
+      "status": "pass",
+      "evidence": "@media (prefers-reduced-motion: reduce) sets #root::before animation: none"
+    },
+    {
+      "id": "forced-colors",
+      "status": "pass",
+      "evidence": "Canvas/CanvasText background/text, Highlight focus outline, decorative backgrounds removed"
+    },
+    {
+      "id": "focus-ring",
+      "status": "pass",
+      "evidence": ":focus-visible outline 2px, offset 2px"
+    },
+    {
+      "id": "index-html",
+      "status": "pass",
+      "evidence": "theme-color #0a0a0a, color-scheme dark, pre-hydration dark body, OG type/locale/title/description/image"
+    },
+    {
+      "id": "main-import",
+      "status": "pass",
+      "evidence": "frontend/src/main.tsx imports ./styles/theme.css"
+    },
+    {
+      "id": "no-test-regression",
+      "status": "pass",
+      "evidence": "npm test: 39 pass, 0 fail"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "minor",
+      "issue": "LandingPage light utilities still cover the dark layers.",
+      "recommendation": "Task 4.3 removes bg-slate-50/text-slate-* and re-verifies scrim contrast against the lightest photo zone."
+    },
+    {
+      "severity": "minor",
+      "issue": "No og:url meta.",
+      "recommendation": "Optional; add when a production URL exists (not required by DoD)."
+    }
+  ]
+}

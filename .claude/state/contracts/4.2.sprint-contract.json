@@ -1,0 +1,109 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-08T05:21:01Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "4.2"
+  },
+  "task": {
+    "id": "4.2",
+    "title": "`[Theme]` `[lane:gate]` `[tdd:skip:css-tokens]` `frontend/src/styles/theme.css`: `:root`-токены палитры из `spec.md`, слой фона (фото + scrim ≥0.85 + виньетка), декоративные прожекторы/свечение, `prefers-reduced-motion`, `forced-colors`, focus-ring 2 px/offset 2 px; импорт в `main.tsx`; `index.html`: `theme-color #0a0a0a`, `color-scheme: dark`, тёмный фон body до гидратации, OG-теги",
+    "definition_of_done": "Токены только в theme.css; нет `@theme`/`@apply`; нет `background-attachment: fixed`; URL изображения не в inline style; `npm run typecheck` и `npm run build` exit 0; собранный CSS и `/stage-bg.webp` отдаются 200; reduced-motion выключает анимации",
+    "depends_on": [
+      "4.1"
+    ],
+    "status_at_generation": "cc:WIP",
+    "declared_scope": [
+      "frontend/src/styles/theme.css",
+      "frontend/src/main.tsx",
+      "frontend/index.html",
+      "Plans.md",
+      "out/evidence/"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Токены только в theme.css; нет `@theme`/`@apply`; нет `background-attachment: fixed`; URL изображения не в inline style; `npm run typecheck` и `npm run build` exit 0; собранный CSS и `/stage-bg.webp` отдаются 200; reduced-motion выключает анимации"
+      },
+      {
+        "id": "palette-from-spec",
+        "source": "spec.md.Visual Design",
+        "description": "Palette tokens match spec: bg #0a0a0a, panels #141414/#1c1c1c, border #3f3f46, text #fafafa/#d4d4d8/#a1a1aa, accent #f59e0b on #0a0a0a, error #f87171/#fecaca, success #bbf7d0"
+      }
+    ],
+    "non_goals": [
+      "restyling LandingPage utilities (task 4.3)",
+      "LeadForm restyle (task 4.4)",
+      "content tone changes (task 4.5)",
+      "new npm dependencies"
+    ],
+    "runtime_validation": [
+      {
+        "label": "typecheck",
+        "command": "npm run typecheck",
+        "expected": "exit 0"
+      },
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "exit 0"
+      },
+      {
+        "label": "served-css-and-image",
+        "command": "start server on ephemeral port; GET built CSS and /stage-bg.webp",
+        "expected": "both 200"
+      },
+      {
+        "label": "css-guardrails",
+        "command": "grep built CSS for @theme/@apply/background-attachment: fixed",
+        "expected": "no matches"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "css-tokens"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead.",
+      "Generated via direct file write because run-harness-subcommand resolves bin/harness-win32-amd64 while the shipped binary is harness-windows-amd64.exe."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-08T05:21:01Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 4.2"
+  ],
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/4.2.json",
+    "reviewed_at": "2026-12-08T05:35:23Z"
+  }
+}
