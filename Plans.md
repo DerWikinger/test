@@ -6,7 +6,7 @@ _harness_version: "4.3.3"
 # Plans.md - Task Tracking
 
 > **Project**: test
-> **Last updated**: 2026-12-05
+> **Last updated**: 2026-12-08
 > **Updated by**: Claude Code
 > **Product contract**: `spec.md`
 > **Plan Brief**: `.claude/state/views/plan-brief-2026-12-05.html`
@@ -17,8 +17,9 @@ _harness_version: "4.3.3"
 
 Landing MVP: одностраничный русскоязычный лендинг с формой заявки, Express API
 только на запись и локальная SQLite. 15 задач в 4 фазах. Стек и границы
-зафиксированы в `spec.md`; зависимости — в allowlist плана. Реализация не
-начата: все задачи в `cc:TODO`.
+зафиксированы в `spec.md`; зависимости — в allowlist плана. Phase 0–3
+завершены: 15 задач в `cc:完了`, review verdict APPROVE. Phase 4 добавляет
+визуальную тему сцены рок-концерта 80-х: 1 задача в `cc:完了`, 5 в `cc:TODO`.
 
 Spec delta: создан root `spec.md` (Purpose, Users, Core Rules, API/Data,
 Non-Goals, Open Decisions).
@@ -81,6 +82,23 @@ Purpose: доказать, что MVP работает end-to-end, и перед
 
 ---
 
+## Phase 4: 80s hard-rock stage theme
+
+Purpose: перевести лендинг на тёмную визуальную тему сцены 80-х (гибрид:
+затемнённое фото + CSS-неон), сохранив читаемость, доступность и смысл оффера.
+Контракт: `spec.md` → Visual Design.
+
+| Task | 内容 | DoD | Depends | Status |
+|------|------|-----|---------|--------|
+| 4.1 | `[Assets]` `[lane:gate]` `[tdd:skip:asset-acquisition]` Скачать одно фото сцены 80-х только с закреплённых хостов `images.unsplash.com` / `unsplash.com` (лицензия и страница фото), с серверным ресайзом (`w=1600`, `q=80`), сохранить в `frontend/public/stage-bg.webp`; проверить Content-Type/magic bytes, SHA-256, размер; таблица источников в README (файл, URL, автор, лицензия, дата, SHA-256, размер); без имён групп/логотипов/лиц. Если лицензия не подтверждена — CSS-only фон без фото | Файл ≤300 КБ (жёсткий предел 1 МБ), magic bytes — изображение, SHA-256 записан и совпадает; README содержит таблицу источника и лицензии; `npm run build` копирует файл в `frontend/dist`; при отказе от фото fallback задокументирован | - | cc:完了 [aa1ab4d] |
+| 4.2 | `[Theme]` `[lane:gate]` `[tdd:skip:css-tokens]` `frontend/src/styles/theme.css`: `:root`-токены палитры из `spec.md`, слой фона (фото + scrim ≥0.85 + виньетка), декоративные прожекторы/свечение, `prefers-reduced-motion`, `forced-colors`, focus-ring 2 px/offset 2 px; импорт в `main.tsx`; `index.html`: `theme-color #0a0a0a`, `color-scheme: dark`, тёмный фон body до гидратации, OG-теги | Токены только в theme.css; нет `@theme`/`@apply`; нет `background-attachment: fixed`; URL изображения не в inline style; `npm run typecheck` и `npm run build` exit 0; собранный CSS и `/stage-bg.webp` отдаются 200; reduced-motion выключает анимации | 4.1 | cc:TODO |
+| 4.3 | `[Layout]` `[lane:gate]` `[tdd:skip:ui-styling]` Перевести LandingPage: header с непрозрачным scrim, hero на затемнении, benefits/offer/privacy/footer — тёмные панели и границы; CTA-пары (янтарная кнопка `#f59e0b` фон / `#0a0a0a` текст, вторичная контурная); убрать light-утилиты (`bg-white`, `bg-slate-50`, `text-slate-*`, `border-slate-*`, orange-rings), а не перекрывать их | Таблица контраста для всех пар fg/bg (основной/вторичный/приглушённый/акцент/фокус/disabled/худшая зона фото) ≥4.5:1 или ≥3:1 для крупного; видимый фокус на каждом интерактивном элементе; скриншоты 375/768/1280 без горизонтального скролла; build exit 0 | 4.2 | cc:TODO |
+| 4.4 | `[Form]` `[lane:gate]` `[tdd:skip:ui-styling]` Стилизовать LeadForm: спокойная непрозрачная панель, поля/лейблы/ошибки, состояния idle/submitting/success/error, disabled; сохранить `aria-describedby`, `aria-invalid`, `role="alert"`, фокус на success; `aria-busy` для submitting; honeypot остаётся off-screen, `tabIndex={-1}`, `aria-hidden`; ошибки различимы не только цветом | `npm test` PASS; скриншоты idle/focus/error/submitting/success, image-blocked, reduced-motion; Tab-обход пропускает honeypot; axe/Lighthouse без новых нарушений; контраст state-панелей в evidence; 200% zoom и text-spacing без потери контента | 4.3 | cc:TODO |
+| 4.5 | `[Content]` `[lane:gate]` `[tdd:skip:content-tone]` Адаптировать тон только по allowlist: `hero.eyebrow/title/text`, `benefitsTitle`, `benefits[].title/text`, `offer.title/text`; заморожены `brand`, подписи CTA, все `form.*`, `privacy.*`, `footer.*` (включая демо-дисклеймер и плейсхолдер политики); без новых обещаний, дефицита и отсылок к билетам | Diff `content.ts` затрагивает только allowlist; замороженные строки байт-в-байт идентичны; все строки на русском; `npm test` PASS; список изменённых строк в evidence | - | cc:TODO |
+| 4.6 | `[Verification]` `[lane:gate]` `[tdd:skip:test-hardening]` Расширить smoke: собранный CSS темы и `/stage-bg.webp` отдаются 200; прогнать typecheck/test/build/smoke; собрать evidence (контраст, скриншоты, keyboard-обход); обновить README (тема, ассеты, ограничение iOS-эмуляции); выполнить `harness-review` до APPROVE | `npm run typecheck && npm test && npm run build && npm run smoke` exit 0; smoke проверяет CSS и фото 200; review verdict APPROVE; evidence-файлы существуют; README содержит тему, таблицу ассетов и честное ограничение проверки Safari | 4.3, 4.4, 4.5 | cc:TODO |
+
+---
+
 ## Pre-approval (approved 2026-12-05)
 
 Файл: `.claude/state/plan-preapprovals.json` (`plan-preapproval.v2`).
@@ -97,6 +115,26 @@ Purpose: доказать, что MVP работает end-to-end, и перед
 
 Secret-read: нет. `.env` не читается; только `.env.example`.
 `git push`: нет (remote отсутствует). Production-деплой: вне scope.
+
+---
+
+## Pre-approval Phase 4 (ожидает утверждения)
+
+- Пункт: external-send — GET `https://images.unsplash.com/*` (скачивание
+  фонового фото с серверным ресайзом через параметры URL).
+  Причина: ассет фона для Phase 4 / Task 4.1.
+  scope: Phase 4 / Task 4.1
+- Пункт: external-send — GET `https://unsplash.com/*` (страница фото и текст
+  лицензии для evidence).
+  Причина: подтверждение лицензии и атрибуции фото, Task 4.1.
+  scope: Phase 4 / Task 4.1
+- Не предодобряется: `npm install`, любые другие CDN и веб-шрифты,
+  image-библиотеки, запуск скачанных файлов, runtime-hotlink на хостинг фото.
+  При недоступности лицензии — CSS-only фон.
+
+Secret-read: нет. Destructive: нет. После утверждения в
+`.claude/state/plan-preapprovals.json` добавляется запись
+`plan-preapproval.v2` (max_uses 4, expires 2026-12-14).
 
 ---
 
@@ -125,6 +163,6 @@ unless the project has tested parser aliases.
 
 ## Last Update
 
-- **Updated at**: 2026-12-05
+- **Updated at**: 2026-12-08
 - **Last session owner**: Claude Code
 - **Branch**: main

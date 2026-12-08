@@ -1,0 +1,106 @@
+{
+  "schema_version": "sprint-contract.v1",
+  "generated_at": "2026-12-08T04:47:28Z",
+  "source": {
+    "plans_file": "Plans.md",
+    "task_id": "4.1"
+  },
+  "task": {
+    "id": "4.1",
+    "title": "`[Assets]` `[lane:gate]` `[tdd:skip:asset-acquisition]` Скачать одно фото сцены 80-х только с закреплённых хостов `images.unsplash.com` / `unsplash.com` (лицензия и страница фото), с серверным ресайзом (`w=1600`, `q=80`), сохранить в `frontend/public/stage-bg.webp`; проверить Content-Type/magic bytes, SHA-256, размер; таблица источников в README (файл, URL, автор, лицензия, дата, SHA-256, размер); без имён групп/логотипов/лиц. Если лицензия не подтверждена — CSS-only фон без фото",
+    "definition_of_done": "Файл ≤300 КБ (жёсткий предел 1 МБ), magic bytes — изображение, SHA-256 записан и совпадает; README содержит таблицу источника и лицензии; `npm run build` копирует файл в `frontend/dist`; при отказе от фото fallback задокументирован",
+    "depends_on": [],
+    "status_at_generation": "cc:WIP",
+    "declared_scope": [
+      "frontend/public/stage-bg.webp",
+      "README.md",
+      "Plans.md",
+      "out/evidence/"
+    ]
+  },
+  "contract": {
+    "checks": [
+      {
+        "id": "dod-primary",
+        "source": "Plans.md.DoD",
+        "description": "Файл ≤300 КБ (жёсткий предел 1 МБ), magic bytes — изображение, SHA-256 записан и совпадает; README содержит таблицу источника и лицензии; `npm run build` копирует файл в `frontend/dist`; при отказе от фото fallback задокументирован"
+      },
+      {
+        "id": "asset-quality",
+        "source": "Plans.md.内容",
+        "description": "Только закреплённые хосты images.unsplash.com / unsplash.com; лицензия и страница фото подтверждены; без имён групп/логотипов/лиц"
+      }
+    ],
+    "non_goals": [
+      "runtime hotlink на Unsplash",
+      "новые npm-зависимости",
+      "обработка изображений локальными библиотеками"
+    ],
+    "runtime_validation": [
+      {
+        "label": "asset-exists",
+        "command": "test -f frontend/public/stage-bg.webp",
+        "expected": "exit 0"
+      },
+      {
+        "label": "magic-bytes",
+        "command": "file frontend/public/stage-bg.webp (or RIFF/WEBP check)",
+        "expected": "image/webp"
+      },
+      {
+        "label": "size-limit",
+        "command": "stat -c %s frontend/public/stage-bg.webp",
+        "expected": "<= 300 KiB"
+      },
+      {
+        "label": "build",
+        "command": "npm run build",
+        "expected": "exit 0 and frontend/dist/stage-bg.webp exists"
+      }
+    ],
+    "browser_validation": [],
+    "risk_flags": [],
+    "tdd_required": false,
+    "test_framework": "node:test",
+    "test_todo_list": [],
+    "skip_tdd_reason": "asset-acquisition"
+  },
+  "advisor": {
+    "enabled": true,
+    "mode": "on-demand",
+    "max_consults": 3,
+    "retry_threshold": 2,
+    "pre_escalation_consult": true,
+    "triggers": [],
+    "model_policy": {
+      "claude_default": "claude-fable-5-1",
+      "codex_default": "gpt-6-astra"
+    }
+  },
+  "review": {
+    "status": "approved",
+    "reviewer_profile": "static",
+    "max_iterations": 3,
+    "reviewer_notes": [
+      "jq unavailable in this environment; contract enriched manually by the Lead.",
+      "Generated via direct file write because run-harness-subcommand resolves bin/harness-win32-amd64 while the shipped binary is harness-windows-amd64.exe."
+    ],
+    "gaps": [],
+    "followups": [],
+    "approved_at": "2026-12-08T04:47:28Z"
+  },
+  "spec_path": "spec.md",
+  "lane": "gate",
+  "stage": "impl",
+  "research_evidence": [
+    "spec.md",
+    "Plans.md",
+    "task 4.1",
+    "https://unsplash.com/photos/stage-light-front-of-audience-NYrVisodQ2M"
+  ],
+  "review_artifact": {
+    "verdict": "APPROVE",
+    "path": ".claude/state/reviews/4.1.json",
+    "reviewed_at": "2026-12-08T05:02:23Z"
+  }
+}

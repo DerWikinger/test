@@ -1,0 +1,53 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-08T05:02:23Z",
+  "task": "4.1",
+  "verdict": "APPROVE",
+  "type": "code",
+  "reviewer_profile": "static",
+  "checks": [
+    {
+      "id": "dod-1-asset-exists-size",
+      "status": "pass",
+      "evidence": "frontend/public/stage-bg.webp = 210932 B (205.99 KiB) <= 300 KiB soft / 1 MiB hard; confirmed by Lead with stat, reviewer confirmed image is readable"
+    },
+    {
+      "id": "dod-2-magic-sha256",
+      "status": "pass",
+      "evidence": "magic bytes 52 49 46 46 ... 57 45 42 50 (RIFF/WEBP); SHA-256 9f0c53082a5d5645e90e830420f5f9525ab4177f5704624c120cc39467414956 computed by Lead and matches README"
+    },
+    {
+      "id": "dod-3-readme-source-table",
+      "status": "pass",
+      "evidence": "README.md source table has file, photo page, author, license, date, SHA-256, size"
+    },
+    {
+      "id": "dod-4-build-copy-to-dist",
+      "status": "pass",
+      "evidence": "npm run build exit 0; frontend/dist/stage-bg.webp present and byte-identical to source (cmp exit 0)"
+    },
+    {
+      "id": "dod-5-no-names-logos-faces",
+      "status": "pass",
+      "evidence": "image inspected by Lead and reviewer: silhouettes, lit stage panels, smoke; no readable band names, logos, or identifiable faces"
+    },
+    {
+      "id": "dod-6-pinned-hosts-license",
+      "status": "pass",
+      "evidence": "image from images.unsplash.com, page/license from unsplash.com; Unsplash License confirmed (not Unsplash+)"
+    },
+    {
+      "id": "dod-7-fallback-documented",
+      "status": "pass",
+      "evidence": "README.md visual-assets section and spec.md Visual Design document CSS-gradient fallback"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "minor",
+      "issue": "Photo reads as a contemporary festival rather than distinctly 1980s.",
+      "recommendation": "Carry the 80s hard-rock feel through the CSS layers, scrim and neon tokens in tasks 4.2-4.5."
+    }
+  ]
+}
