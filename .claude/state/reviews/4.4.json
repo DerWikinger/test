@@ -1,0 +1,63 @@
+{
+  "schema_version": "review-result.v1",
+  "generated_at": "2026-12-08T09:07:30Z",
+  "task": "4.4",
+  "verdict": "APPROVE",
+  "type": "code",
+  "reviewer_profile": "browser",
+  "checks": [
+    {
+      "id": "dod-primary",
+      "status": "pass",
+      "evidence": "npm test 39 pass; state screenshots present; contrast ALL PASS; zoom/text-spacing no clipping"
+    },
+    {
+      "id": "a11y-preserved",
+      "status": "pass",
+      "evidence": "aria-describedby/aria-invalid per field, role=alert, success role=status + focus, aria-busy on submit"
+    },
+    {
+      "id": "honeypot",
+      "status": "pass",
+      "evidence": "off-screen, tabIndex=-1, aria-hidden=true; honeypotReached=false"
+    },
+    {
+      "id": "errors-not-color-only",
+      "status": "pass",
+      "evidence": "aria-hidden ⚠ mark + bordered dark-red panel on field and server errors"
+    },
+    {
+      "id": "states-covered",
+      "status": "pass",
+      "evidence": "idle, focus, client error, server error, submitting, success, image-blocked, reduced-motion"
+    },
+    {
+      "id": "state-contrast",
+      "status": "pass",
+      "evidence": "out/evidence/4.4-contrast.txt: error 11.39:1, success 12.30:1, disabled 7.07:1, focus 11.86:1"
+    },
+    {
+      "id": "zoom-textspacing",
+      "status": "pass",
+      "evidence": "640 px: scrollWidth 625 <= 640; text-spacing contentClipped=false"
+    },
+    {
+      "id": "no-test-regression",
+      "status": "pass",
+      "evidence": "npm test 39 pass, 0 fail"
+    },
+    {
+      "id": "axe-equivalent",
+      "status": "pass",
+      "evidence": "CDP AX tree: form + named textboxes + button; labels associated; no duplicate ids; Tab skips honeypot"
+    }
+  ],
+  "gaps": [],
+  "followups": [
+    {
+      "severity": "minor",
+      "issue": "axe/Lighthouse were not executed (no new dependencies allowed).",
+      "recommendation": "Revisit in 4.6 only if the dependency ban is lifted; keep equivalent checks otherwise."
+    }
+  ]
+}
