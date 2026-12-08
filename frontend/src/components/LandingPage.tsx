@@ -20,29 +20,31 @@ export default function LandingPage(): ReactElement {
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-20">
-          <p className="stage-eyebrow text-sm font-semibold uppercase tracking-wide">
-            {content.hero.eyebrow}
-          </p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-            {content.hero.title}
-          </h1>
-          <p className="stage-secondary mt-5 max-w-2xl text-lg">
-            {content.hero.text}
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
-              href="#lead-form"
-              className="stage-btn-accent px-6 py-3 text-center"
-            >
-              {content.hero.primaryCta}
-            </a>
-            <a
-              href="#benefits"
-              className="stage-btn-outline px-6 py-3 text-center"
-            >
-              {content.hero.secondaryCta}
-            </a>
+        <section className="stage-hero">
+          <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-20">
+            <p className="stage-eyebrow text-sm font-semibold uppercase tracking-wide">
+              {content.hero.eyebrow}
+            </p>
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+              {content.hero.title}
+            </h1>
+            <p className="stage-secondary mt-5 max-w-2xl text-lg">
+              {content.hero.text}
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a
+                href="#lead-form"
+                className="stage-btn-accent px-6 py-3 text-center"
+              >
+                {content.hero.primaryCta}
+              </a>
+              <a
+                href="#benefits"
+                className="stage-btn-outline px-6 py-3 text-center"
+              >
+                {content.hero.secondaryCta}
+              </a>
+            </div>
           </div>
         </section>
 

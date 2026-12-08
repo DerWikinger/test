@@ -31,8 +31,11 @@
 
   /* Background layers */
   --stage-bg-image: url("/stage-bg.webp");
-  --stage-scrim-opacity: 0.88;
-  --stage-vignette-opacity: 0.92;
+  --scene-scrim-top: 0.28;
+  --scene-scrim-bottom: 0.52;
+  --scene-vignette: 0.7;
+  --hero-scrim-strong: 0.88;
+  --hero-scrim-edge: 0.4;
   --stage-fallback-glow: #3a1d07;
 
   /* Focus ring */
@@ -120,8 +123,8 @@ body::before {
   will-change: opacity, transform;
 }
 
-/* Scrim + vignette. The linear scrim stays at or above 0.85 opacity in
-   content zones so text keeps spec contrast over the photo. */
+/* Scene scrim + vignette. Keeps the photo visible across the page; the
+   stronger text-zone scrim lives on .stage-hero::before. */
 body::after {
   content: "";
   position: fixed;
@@ -131,16 +134,47 @@ body::after {
   background:
     radial-gradient(
       130% 110% at 50% 100%,
-      rgba(0, 0, 0, var(--stage-vignette-opacity)) 0%,
-      rgba(0, 0, 0, 0.62) 45%,
-      rgba(0, 0, 0, 0.2) 100%
+      rgba(0, 0, 0, var(--scene-vignette)) 0%,
+      rgba(0, 0, 0, 0.38) 45%,
+      rgba(0, 0, 0, 0.12) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(10, 10, 10, 0.86) 0%,
-      rgba(10, 10, 10, var(--stage-scrim-opacity)) 45%,
-      rgba(10, 10, 10, 0.94) 100%
+      rgba(10, 10, 10, var(--scene-scrim-top)) 0%,
+      rgba(10, 10, 10, var(--scene-scrim-bottom)) 100%
     );
+}
+
+/* Hero text-zone scrim: >= 0.85 behind the copy, thinning toward the empty
+   right edge on wide screens so the photo stays visible. */
+.stage-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.stage-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 10, 10, 0.93) 0%,
+    rgba(10, 10, 10, var(--hero-scrim-strong)) 78%,
+    rgba(10, 10, 10, var(--hero-scrim-edge)) 100%
+  );
+}
+
+@media (max-width: 1023px) {
+  .stage-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 10, 10, 0.92) 0%,
+      rgba(10, 10, 10, var(--hero-scrim-strong)) calc(100% - 64px),
+      rgba(10, 10, 10, 0.6) 100%
+    );
+  }
 }
 
 @keyframes stage-sweep {
