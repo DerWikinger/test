@@ -143,6 +143,12 @@ function requestPermission(
   request: PermissionRequest,
 ): Promise<PermissionRequestResult> {
   const requestId = randomUUID();
+  console.info("Запрос подтверждения Copilot:", {
+    chatId,
+    requestId,
+    kind: request.kind,
+    description: describePermission(request),
+  });
 
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -151,6 +157,7 @@ function requestPermission(
       settled = true;
       clearTimeout(timer);
       pendingPermissions.delete(requestId);
+      console.info("Решение по запросу Copilot:", { chatId, requestId, result });
       resolve(result);
     };
     const timer = setTimeout(
@@ -487,25 +494,40 @@ bot.on("message:text", async (ctx) => {
   };
   state.job = job;
   console.info("Запрос пользователя Copilot:", { chatId, prompt: job.prompt });
+  void executeCopilotJob(chatId, state, job);
+});
 
+async function executeCopilotJob(
+  chatId: number,
+  state: ChatState,
+  job: ActiveJob,
+): Promise<void> {
   try {
     const session = await getSession(chatId, state);
     const response = await session.sendAndWait({ prompt: job.prompt }, REQUEST_TIMEOUT_MS);
     if (!job.stopRequested) {
       const output = response?.data.content || "Запрос завершён без текстового ответа.";
       for (let offset = 0; offset < output.length; offset += TELEGRAM_MESSAGE_LIMIT) {
-        await ctx.reply(output.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT));
+        await bot.api.sendMessage(chatId, output.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT));
       }
     }
   } catch (error) {
     if (!job.stopRequested) {
       const message = error instanceof Error ? error.message : String(error);
-      await ctx.reply(`Ошибка Copilot: ${message}`);
+      console.error("Ошибка выполнения запроса Copilot:", { chatId, error });
+      try {
+        await bot.api.sendMessage(chatId, `Ошибка Copilot: ${message}`);
+      } catch (notificationError) {
+        console.error("Не удалось отправить сообщение об ошибке Copilot:", {
+          chatId,
+          error: notificationError,
+        });
+      }
     }
   } finally {
     if (state.job === job) state.job = undefined;
   }
-});
+}
 
 await copilot.start();
 await bot.api.setMyCommands([
@@ -519,7 +541,7 @@ bot.catch((error) => {
 });
 
 console.log(`Telegram-агент запущен. Проект: ${PROJECT_DIR}`);
-void bot.start().catch((error: unknown) => {
+void bot.start({ allowed_updates: ["message", "callback_query"] }).catch((error: unknown) => {
   console.error("Ошибка запуска Telegram-бота:", error);
   void shutdown().catch((shutdownError: unknown) =>
     console.error("Ошибка остановки агента после сбоя Telegram:", shutdownError),
