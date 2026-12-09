@@ -527,6 +527,149 @@ async function getSession(chatId: number, state: ChatState): Promise<CopilotSess
   }
 }
 
+async function getTrackedSessionChanges(session: CopilotSession): Promise<string[]> {
+  const [diff, indexFiles, headFiles] = await Promise.all([
+    session.rpc.workspaces.diff({ mode: "session", includeContents: false }),
+    execFileAsync("git", ["ls-files", "-z"], { cwd: PROJECT_DIR }),
+    execFileAsync("git", ["ls-tree", "-r", "--name-only", "-z", "HEAD"], {
+      cwd: PROJECT_DIR,
+    }),
+  ]);
+  if (diff.mode !== "session" || diff.isFallback) {
+    throw new Error("SDK не смог получить точный diff изменений текущей сессии.");
+  }
+
+  const trackedPaths = new Set(
+    `${indexFiles.stdout}${headFiles.stdout}`
+      .split("\0")
+      .filter(Boolean)
+      .map(normalizeGitPath),
+  );
+  const changedPaths = new Set<string>();
+  for (const change of diff.changes) {
+    for (const candidate of [change.path, change.oldPath].filter(
+      (path): path is string => Boolean(path),
+    )) {
+      const filePath = isWithinProject(candidate);
+      if (trackedPaths.has(normalizeGitPath(filePath))) changedPaths.add(filePath);
+    }
+  }
+
+  return [...changedPaths].sort((left, right) => left.localeCompare(right));
+}
+
+function batchFilePaths(paths: string[]): string[][] {
+  const batches: string[][] = [];
+  let batch: string[] = [];
+  let batchLength = 40;
+  for (const [index, filePath] of paths.entries()) {
+    const line = `${index + 1}. ${filePath}`;
+    if (batch.length > 0 && (batch.length >= 20 || batchLength + line.length + 1 > 3500)) {
+      batches.push(batch);
+      batch = [];
+      batchLength = 40;
+    }
+    batch.push(line);
+    batchLength += line.length + 1;
+  }
+  if (batch.length > 0) batches.push(batch);
+  return batches;
+}
+
+async function commitSessionChanges(
+  session: CopilotSession,
+  initialDirtyPaths: Set<string>,
+): Promise<string> {
+  const diff = await session.rpc.workspaces.diff({
+    mode: "session",
+    includeContents: true,
+  });
+  if (diff.mode !== "session" || diff.isFallback) {
+    throw new Error("SDK не смог получить точный diff изменений текущей сессии.");
+  }
+  if (diff.changes.length === 0) {
+    return "В текущей сессии нет изменений для коммита.";
+  }
+
+  const paths = new Set<string>();
+  for (const change of diff.changes) {
+    if (change.isTruncated || !change.contents) {
+      throw new Error(`Не удалось безопасно проверить изменение файла ${change.path}.`);
+    }
+
+    const filePath = isWithinProject(change.path);
+    if (initialDirtyPaths.has(normalizeGitPath(filePath))) {
+      throw new Error(
+        `Файл ${filePath} уже был изменён до начала сессии; он исключён из коммита.`,
+      );
+    }
+
+    const absolutePath = resolve(PROJECT_DIR, filePath);
+    if (change.contents.after === undefined) {
+      try {
+        await readFile(absolutePath);
+        throw new Error(`Файл ${filePath} изменился после работы Copilot.`);
+      } catch (error) {
+        if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+          throw error;
+        }
+      }
+    } else {
+      const currentContents = await readFile(absolutePath, "utf8");
+      if (currentContents !== change.contents.after) {
+        throw new Error(`Файл ${filePath} изменился после работы Copilot.`);
+      }
+    }
+    paths.add(filePath);
+
+    if (change.oldPath) {
+      const oldPath = isWithinProject(change.oldPath);
+      if (initialDirtyPaths.has(normalizeGitPath(oldPath))) {
+        throw new Error(
+          `Файл ${oldPath} уже был изменён до начала сессии; он исключён из коммита.`,
+        );
+      }
+      paths.add(oldPath);
+    }
+  }
+
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), "copilot-session-commit-"));
+  const indexPath = join(temporaryDirectory, "index");
+  const gitOptions = {
+    cwd: PROJECT_DIR,
+    windowsHide: true,
+    env: {
+      ...process.env,
+      GIT_INDEX_FILE: indexPath,
+      GIT_TERMINAL_PROMPT: "0",
+    },
+  };
+
+  try {
+    await execFileAsync("git", ["read-tree", "HEAD"], gitOptions);
+    await execFileAsync(
+      "git",
+      ["--literal-pathspecs", "add", "--", ...paths],
+      gitOptions,
+    );
+    const staged = await execFileAsync(
+      "git",
+      ["diff", "--cached", "--name-only", "-z"],
+      gitOptions,
+    );
+    if (!staged.stdout) return "Изменения текущей сессии уже закоммичены.";
+
+    const { stdout, stderr } = await execFileAsync(
+      "git",
+      ["commit", "-m", "chore: commit changes from current Copilot session"],
+      gitOptions,
+    );
+    return stdout.trim() || stderr.trim() || "Коммит создан.";
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
+  }
+}
+
 bot.use(async (ctx, next) => {
   if (String(ctx.from?.id) !== TELEGRAM_USER_ID || ctx.chat?.type !== "private") {
     return;
@@ -654,35 +797,7 @@ bot.command("git_diff", async (ctx) => {
   console.info("Получение изменений текущей сессии:", { command, cwd: PROJECT_DIR });
   let selectionId: string | undefined;
   try {
-    const [diff, indexFiles, headFiles] = await Promise.all([
-      state.session.rpc.workspaces.diff({ mode: "session", includeContents: false }),
-      execFileAsync("git", ["ls-files", "-z"], { cwd: PROJECT_DIR }),
-      execFileAsync("git", ["ls-tree", "-r", "--name-only", "-z", "HEAD"], {
-        cwd: PROJECT_DIR,
-      }),
-    ]);
-    if (diff.mode !== "session" || diff.isFallback) {
-      throw new Error("SDK не смог получить точный diff изменений текущей сессии.");
-    }
-
-    const trackedPaths = new Set(
-      `${indexFiles.stdout}${headFiles.stdout}`
-        .split("\0")
-        .filter(Boolean)
-        .map(normalizeGitPath),
-    );
-    const changedPaths = new Set<string>();
-    for (const change of diff.changes) {
-      for (const candidate of [change.path, change.oldPath].filter(
-        (path): path is string => Boolean(path),
-      )) {
-        const filePath = isWithinProject(candidate);
-        const normalizedPath = normalizeGitPath(filePath);
-        if (trackedPaths.has(normalizedPath)) changedPaths.add(filePath);
-      }
-    }
-
-    const paths = [...changedPaths].sort((left, right) => left.localeCompare(right));
+    const paths = await getTrackedSessionChanges(state.session);
     if (paths.length === 0) {
       await ctx.reply("В текущей сессии нет изменённых отслеживаемых Git-файлов.");
       return;
@@ -691,21 +806,7 @@ bot.command("git_diff", async (ctx) => {
     selectionId = randomUUID();
     pendingGitDiffs.set(chatId, { id: selectionId, paths });
 
-    const batches: string[][] = [];
-    let batch: string[] = [];
-    let batchLength = 40;
-    for (const [index, filePath] of paths.entries()) {
-      const line = `${index + 1}. ${filePath}`;
-      if (batch.length > 0 && (batch.length >= 20 || batchLength + line.length + 1 > 3500)) {
-        batches.push(batch);
-        batch = [];
-        batchLength = 40;
-      }
-      batch.push(line);
-      batchLength += line.length + 1;
-    }
-    if (batch.length > 0) batches.push(batch);
-
+    const batches = batchFilePaths(paths);
     let batchStart = 0;
     for (const [batchIndex, lines] of batches.entries()) {
       const keyboard = new InlineKeyboard();
@@ -757,100 +858,11 @@ bot.command("commit", async (ctx) => {
   state.job = job;
 
   try {
-    const diff = await state.session.rpc.workspaces.diff({
-      mode: "session",
-      includeContents: true,
-    });
-    if (diff.mode !== "session" || diff.isFallback) {
-      throw new Error("SDK не смог получить точный diff изменений текущей сессии.");
-    }
-    if (diff.changes.length === 0) {
-      await ctx.reply("В текущей сессии нет изменений для коммита.");
-      return;
-    }
-
-    const paths = new Set<string>();
-    for (const change of diff.changes) {
-      if (change.isTruncated || !change.contents) {
-        throw new Error(`Не удалось безопасно проверить изменение файла ${change.path}.`);
-      }
-
-      const filePath = isWithinProject(change.path);
-      if (state.sessionInitialDirtyPaths.has(normalizeGitPath(filePath))) {
-        throw new Error(
-          `Файл ${filePath} уже был изменён до начала сессии; он исключён из коммита.`,
-        );
-      }
-
-      const absolutePath = resolve(PROJECT_DIR, filePath);
-      if (change.contents.after === undefined) {
-        try {
-          await readFile(absolutePath);
-          throw new Error(`Файл ${filePath} изменился после работы Copilot.`);
-        } catch (error) {
-          if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
-            throw error;
-          }
-        }
-      } else {
-        const currentContents = await readFile(absolutePath, "utf8");
-        if (currentContents !== change.contents.after) {
-          throw new Error(`Файл ${filePath} изменился после работы Copilot.`);
-        }
-      }
-      paths.add(filePath);
-
-      if (change.oldPath) {
-        const oldPath = isWithinProject(change.oldPath);
-        if (state.sessionInitialDirtyPaths.has(normalizeGitPath(oldPath))) {
-          throw new Error(
-            `Файл ${oldPath} уже был изменён до начала сессии; он исключён из коммита.`,
-          );
-        }
-        paths.add(oldPath);
-      }
-    }
-
-    const temporaryDirectory = await mkdtemp(join(tmpdir(), "copilot-session-commit-"));
-    const indexPath = join(temporaryDirectory, "index");
-    const gitOptions = {
-      cwd: PROJECT_DIR,
-      windowsHide: true,
-      env: {
-        ...process.env,
-        GIT_INDEX_FILE: indexPath,
-        GIT_TERMINAL_PROMPT: "0",
-      },
-    };
-
-    try {
-      await execFileAsync("git", ["read-tree", "HEAD"], gitOptions);
-      await execFileAsync(
-        "git",
-        ["--literal-pathspecs", "add", "--", ...paths],
-        gitOptions,
-      );
-      const staged = await execFileAsync(
-        "git",
-        ["diff", "--cached", "--name-only", "-z"],
-        gitOptions,
-      );
-      if (!staged.stdout) {
-        await ctx.reply("Изменения текущей сессии уже закоммичены.");
-        return;
-      }
-
-      const { stdout, stderr } = await execFileAsync(
-        "git",
-        ["commit", "-m", "chore: commit changes from current Copilot session"],
-        gitOptions,
-      );
-      await ctx.reply(
-        (stdout.trim() || stderr.trim() || "Коммит создан.").slice(0, TELEGRAM_MESSAGE_LIMIT),
-      );
-    } finally {
-      await rm(temporaryDirectory, { recursive: true, force: true });
-    }
+    const result = await commitSessionChanges(
+      state.session,
+      state.sessionInitialDirtyPaths,
+    );
+    await ctx.reply(result.slice(0, TELEGRAM_MESSAGE_LIMIT));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await ctx.reply(`Не удалось создать коммит: ${message}`);
