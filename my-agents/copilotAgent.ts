@@ -271,6 +271,14 @@ async function createSession(chatId: number, state: ChatState): Promise<CopilotS
     permissions: {
       mode: "manual",
       onRequest: async (request) => {
+        if (state.job?.prompt === "сделай коммит") {
+          console.info("Автоматически разрешено действие Copilot для запроса коммита:", {
+            chatId,
+            kind: request.kind,
+          });
+          return { kind: "approve-once" };
+        }
+
         if (state.job) state.job.status = "Ожидает подтверждения";
         try {
           return await requestPermission(chatId, request);
