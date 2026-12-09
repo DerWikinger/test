@@ -57,6 +57,9 @@ interface ChatState {
 
 interface PendingPermission {
   chatId: number;
+  messageId?: number;
+  originalText: string;
+  settledResult?: PermissionRequestResult;
   finish: (result: PermissionRequestResult) => void;
 }
 
@@ -83,6 +86,39 @@ function getChatState(chatId: number): ChatState {
 
 function truncate(text: string, limit = TELEGRAM_MESSAGE_LIMIT): string {
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
+}
+
+async function sendTelegramChunks(chatId: number, text: string): Promise<void> {
+  for (let offset = 0; offset < text.length; offset += TELEGRAM_MESSAGE_LIMIT) {
+    await bot.api.sendMessage(
+      chatId,
+      text.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT),
+    );
+  }
+}
+
+async function updatePermissionStatus(
+  pending: PendingPermission,
+  result: PermissionRequestResult,
+): Promise<void> {
+  if (!pending.messageId) return;
+
+  const status = result.kind === "approve-once" ? "✅ РАЗРЕШЕНО" : "❌ ОТКЛОНЕНО";
+
+  try {
+    await bot.api.editMessageText(
+      pending.chatId,
+      pending.messageId,
+      truncate(`${pending.originalText}\n\n${status}`),
+      { reply_markup: { inline_keyboard: [] } },
+    );
+  } catch (error) {
+    console.warn("Не удалось обновить статус запроса подтверждения в Telegram.", {
+      chatId: pending.chatId,
+      messageId: pending.messageId,
+      error,
+    });
+  }
 }
 
 function normalizeGitPath(filePath: string): string {
@@ -155,6 +191,18 @@ async function requireCopilotAuthentication(ctx: Context): Promise<boolean> {
   }
 }
 
+async function getAuthSummary(): Promise<string> {
+  try {
+    const auth = await copilot.getAuthStatus();
+    return auth.isAuthenticated
+      ? `Авторизация Copilot: есть${auth.authType ? ` (${auth.authType})` : ""}.`
+      : `Авторизация Copilot: отсутствует${auth.statusMessage ? ` (${auth.statusMessage})` : ""}.`;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return `Авторизация Copilot: ошибка проверки (${message}).`;
+  }
+}
+
 function describePermission(request: PermissionRequest): string {
   const details = [`Copilot запрашивает подтверждение действия (${request.kind}).`];
 
@@ -204,11 +252,12 @@ function requestPermission(
   request: PermissionRequest,
 ): Promise<PermissionRequestResult> {
   const requestId = randomUUID();
+  const originalText = describePermission(request);
   console.info("Запрос подтверждения Copilot:", {
     chatId,
     requestId,
     kind: request.kind,
-    description: describePermission(request),
+    description: originalText,
   });
 
   return new Promise((resolve, reject) => {
@@ -217,7 +266,12 @@ function requestPermission(
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      const pending = pendingPermissions.get(requestId);
       pendingPermissions.delete(requestId);
+      if (pending) {
+        pending.settledResult = result;
+        if (pending.messageId) void updatePermissionStatus(pending, result);
+      }
       console.info("Решение по запросу Copilot:", { chatId, requestId, result });
       resolve(result);
     };
@@ -226,12 +280,19 @@ function requestPermission(
       INTERACTION_TIMEOUT_MS,
     );
 
-    pendingPermissions.set(requestId, { chatId, finish });
+    const pending: PendingPermission = { chatId, originalText, finish };
+    pendingPermissions.set(requestId, pending);
     void bot.api
-      .sendMessage(chatId, describePermission(request), {
+      .sendMessage(chatId, originalText, {
         reply_markup: new InlineKeyboard()
           .text("Разрешить один раз", `permission:approve:${requestId}`)
           .text("Отклонить", `permission:reject:${requestId}`),
+      })
+      .then((message) => {
+        pending.messageId = message.message_id;
+        if (pending.settledResult) {
+          void updatePermissionStatus(pending, pending.settledResult);
+        }
       })
       .catch((error: unknown) => {
         if (settled) return;
@@ -476,16 +537,7 @@ bot.command("new", async (ctx) => {
 
 bot.command("status", async (ctx) => {
   const state = getChatState(ctx.chat.id);
-  let authSummary = "Авторизация Copilot: не удалось проверить.";
-  try {
-    const auth = await copilot.getAuthStatus();
-    authSummary = auth.isAuthenticated
-      ? `Авторизация Copilot: есть${auth.authType ? ` (${auth.authType})` : ""}.`
-      : `Авторизация Copilot: отсутствует${auth.statusMessage ? ` (${auth.statusMessage})` : ""}.`;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    authSummary = `Авторизация Copilot: ошибка проверки (${message}).`;
-  }
+  const authSummary = await getAuthSummary();
 
   if (state.resettingSession) {
     await ctx.reply(`Создаю новую сессию Copilot…\n${authSummary}`);
@@ -513,9 +565,7 @@ bot.command("git_status", async (ctx) => {
       exitCode: 0,
     });
     const output = stdout.trim() || "Рабочее дерево чистое.";
-    for (let offset = 0; offset < output.length; offset += TELEGRAM_MESSAGE_LIMIT) {
-      await ctx.reply(output.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT));
-    }
+    await sendTelegramChunks(ctx.chat.id, output);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const commandError =
@@ -759,9 +809,7 @@ async function executeCopilotJob(
     const response = await session.sendAndWait({ prompt: job.prompt }, REQUEST_TIMEOUT_MS);
     if (!job.stopRequested) {
       const output = response?.data.content || "Запрос завершён без текстового ответа.";
-      for (let offset = 0; offset < output.length; offset += TELEGRAM_MESSAGE_LIMIT) {
-        await bot.api.sendMessage(chatId, output.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT));
-      }
+      await sendTelegramChunks(chatId, output);
     }
   } catch (error) {
     if (!job.stopRequested) {
