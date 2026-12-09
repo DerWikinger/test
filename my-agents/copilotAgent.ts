@@ -1079,7 +1079,7 @@ try {
   await bot.api.setMyCommands([
     { command: "new", description: "Новая сессия" },
     { command: "status", description: "Статус выполнения запроса" },
-    { command: "git_status", description: "git status" },
+    { command: "git_status", description: "Статус репозитория" },
     { command: "git_diff", description: "Изменения текущей сессии по файлам" },
     { command: "commit", description: "Сделай коммит" },
     { command: "stop", description: "Остановить запрос" },
