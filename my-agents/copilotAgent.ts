@@ -345,6 +345,32 @@ bot.use(async (ctx, next) => {
   await next();
 });
 
+async function executeTextRequest(ctx: Context, prompt: string): Promise<void> {
+  const chatId = ctx.chat?.id;
+  if (chatId === undefined) return;
+
+  const state = getChatState(chatId);
+  if (state.resettingSession) {
+    await ctx.reply("Создаю новую сессию. Повторите запрос через несколько секунд.");
+    return;
+  }
+  if (state.job) {
+    await ctx.reply("Copilot ещё выполняет запрос. Используйте /status или /stop.");
+    return;
+  }
+  if (!(await requireCopilotAuthentication(ctx))) return;
+
+  const job: ActiveJob = {
+    prompt,
+    status: "Выполняется",
+    startedAt: Date.now(),
+    stopRequested: false,
+  };
+  state.job = job;
+  console.info("Запрос пользователя Copilot:", { chatId, prompt: job.prompt });
+  void executeCopilotJob(chatId, state, job);
+}
+
 bot.command("new", async (ctx) => {
   const chatId = ctx.chat.id;
   const state = getChatState(chatId);
@@ -430,6 +456,10 @@ bot.command("git_status", async (ctx) => {
   }
 });
 
+bot.command("commit", async (ctx) => {
+  await executeTextRequest(ctx, "сделай коммит");
+});
+
 bot.command("stop", async (ctx) => {
   const chatId = ctx.chat.id;
   const state = getChatState(chatId);
@@ -512,25 +542,7 @@ bot.on("message:text", async (ctx) => {
     return;
   }
 
-  if (state.resettingSession) {
-    await ctx.reply("Создаю новую сессию. Повторите запрос через несколько секунд.");
-    return;
-  }
-  if (state.job) {
-    await ctx.reply("Copilot ещё выполняет запрос. Используйте /status или /stop.");
-    return;
-  }
-  if (!(await requireCopilotAuthentication(ctx))) return;
-
-  const job: ActiveJob = {
-    prompt: ctx.message.text,
-    status: "Выполняется",
-    startedAt: Date.now(),
-    stopRequested: false,
-  };
-  state.job = job;
-  console.info("Запрос пользователя Copilot:", { chatId, prompt: job.prompt });
-  void executeCopilotJob(chatId, state, job);
+  await executeTextRequest(ctx, ctx.message.text);
 });
 
 async function executeCopilotJob(
@@ -570,6 +582,7 @@ await bot.api.setMyCommands([
   { command: "new", description: "Новая сессия" },
   { command: "status", description: "Статус выполнения запроса" },
   { command: "git_status", description: "git status" },
+  { command: "commit", description: "Сделай коммит" },
   { command: "stop", description: "Остановить запрос" },
 ]);
 
