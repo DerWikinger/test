@@ -74,6 +74,7 @@ const chats = new Map<number, ChatState>();
 const pendingPermissions = new Map<string, PendingPermission>();
 const pendingQuestions = new Map<string, PendingQuestion>();
 const questionByChat = new Map<number, string>();
+const pendingGitDiffs = new Map<number, { id: string; paths: string[] }>();
 
 function getChatState(chatId: number): ChatState {
   let state = chats.get(chatId);
@@ -88,12 +89,61 @@ function truncate(text: string, limit = TELEGRAM_MESSAGE_LIMIT): string {
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
 }
 
+function describeTelegramError(error: unknown): string {
+  if (error instanceof GrammyError) {
+    return `Telegram API ${error.method}: ${error.error_code} ${error.description}`;
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
 async function sendTelegramChunks(chatId: number, text: string): Promise<void> {
   for (let offset = 0; offset < text.length; offset += TELEGRAM_MESSAGE_LIMIT) {
     await bot.api.sendMessage(
       chatId,
       text.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT),
     );
+  }
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+async function sendHighlightedDiff(
+  chatId: number,
+  filePath: string,
+  diff: string,
+): Promise<void> {
+  const formattedLines: string[] = [];
+  for (const line of diff.split("\n")) {
+    const isAdded = line.startsWith("+") && !line.startsWith("+++");
+    const isRemoved = line.startsWith("-") && !line.startsWith("---");
+    const isHunk = line.startsWith("@@");
+    const marker = isAdded ? "🟩 " : isRemoved ? "🟥 " : "";
+    const fragments = line.match(/[\s\S]{1,500}/g) ?? [""];
+    for (const [index, fragment] of fragments.entries()) {
+      const content = escapeHtml(fragment);
+      if (isHunk) {
+        formattedLines.push(`<b><code>${content}</code></b>`);
+      } else {
+        formattedLines.push(
+          `${index === 0 ? marker : ""}<code>${content}</code>`,
+        );
+      }
+    }
+  }
+
+  const header = `<b>git diff: ${escapeHtml(filePath)}</b>\n`;
+  let chunk = "";
+  for (const line of formattedLines) {
+    if (chunk && chunk.length + line.length + 1 > 3500) {
+      await bot.api.sendMessage(chatId, `${header}${chunk}`, { parse_mode: "HTML" });
+      chunk = "";
+    }
+    chunk += `${chunk ? "\n" : ""}${line}`;
+  }
+  if (chunk) {
+    await bot.api.sendMessage(chatId, `${header}${chunk}`, { parse_mode: "HTML" });
   }
 }
 
@@ -584,6 +634,104 @@ bot.command("git_status", async (ctx) => {
   }
 });
 
+bot.command("git_diff", async (ctx) => {
+  const chatId = ctx.chat.id;
+  const state = getChatState(chatId);
+  if (state.resettingSession) {
+    await ctx.reply("Создаю новую сессию. Повторите команду через несколько секунд.");
+    return;
+  }
+  if (state.job) {
+    await ctx.reply("Copilot ещё выполняет запрос. Дождитесь его завершения перед просмотром diff.");
+    return;
+  }
+  if (!state.session || !state.sessionInitialDirtyPaths) {
+    await ctx.reply("Нет активной сессии Copilot, для которой можно показать изменения.");
+    return;
+  }
+
+  const command = "git diff";
+  console.info("Получение изменений текущей сессии:", { command, cwd: PROJECT_DIR });
+  let selectionId: string | undefined;
+  try {
+    const [diff, indexFiles, headFiles] = await Promise.all([
+      state.session.rpc.workspaces.diff({ mode: "session", includeContents: false }),
+      execFileAsync("git", ["ls-files", "-z"], { cwd: PROJECT_DIR }),
+      execFileAsync("git", ["ls-tree", "-r", "--name-only", "-z", "HEAD"], {
+        cwd: PROJECT_DIR,
+      }),
+    ]);
+    if (diff.mode !== "session" || diff.isFallback) {
+      throw new Error("SDK не смог получить точный diff изменений текущей сессии.");
+    }
+
+    const trackedPaths = new Set(
+      `${indexFiles.stdout}${headFiles.stdout}`
+        .split("\0")
+        .filter(Boolean)
+        .map(normalizeGitPath),
+    );
+    const changedPaths = new Set<string>();
+    for (const change of diff.changes) {
+      for (const candidate of [change.path, change.oldPath].filter(
+        (path): path is string => Boolean(path),
+      )) {
+        const filePath = isWithinProject(candidate);
+        const normalizedPath = normalizeGitPath(filePath);
+        if (trackedPaths.has(normalizedPath)) changedPaths.add(filePath);
+      }
+    }
+
+    const paths = [...changedPaths].sort((left, right) => left.localeCompare(right));
+    if (paths.length === 0) {
+      await ctx.reply("В текущей сессии нет изменённых отслеживаемых Git-файлов.");
+      return;
+    }
+
+    selectionId = randomUUID();
+    pendingGitDiffs.set(chatId, { id: selectionId, paths });
+
+    const batches: string[][] = [];
+    let batch: string[] = [];
+    let batchLength = 40;
+    for (const [index, filePath] of paths.entries()) {
+      const line = `${index + 1}. ${filePath}`;
+      if (batch.length > 0 && (batch.length >= 20 || batchLength + line.length + 1 > 3500)) {
+        batches.push(batch);
+        batch = [];
+        batchLength = 40;
+      }
+      batch.push(line);
+      batchLength += line.length + 1;
+    }
+    if (batch.length > 0) batches.push(batch);
+
+    let batchStart = 0;
+    for (const [batchIndex, lines] of batches.entries()) {
+      const keyboard = new InlineKeyboard();
+      for (const [index, line] of lines.entries()) {
+        const pathIndex = batchStart + index;
+        const filePath = paths[pathIndex];
+        keyboard
+          .text(truncate(`${pathIndex + 1}. ${filePath}`, 64), `gitdiff:${selectionId}:${pathIndex}`)
+          .row();
+      }
+      await ctx.reply(
+        `Изменённые файлы текущей сессии (${batchIndex + 1}/${batches.length}):\n${lines.join("\n")}`,
+        { reply_markup: keyboard },
+      );
+      batchStart += lines.length;
+    }
+  } catch (error) {
+    if (selectionId && pendingGitDiffs.get(chatId)?.id === selectionId) {
+      pendingGitDiffs.delete(chatId);
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("Не удалось получить git diff текущей сессии:", { chatId, error });
+    await ctx.reply(`Не удалось получить список изменений для git diff: ${message}`);
+  }
+});
+
 bot.command("commit", async (ctx) => {
   const chatId = ctx.chat.id;
   const state = getChatState(chatId);
@@ -759,6 +907,54 @@ bot.callbackQuery(/^permission:(approve|reject):([0-9a-f-]+)$/i, async (ctx) => 
   await answerCallbackQuery(ctx, decision === "approve" ? "Разрешено один раз" : "Отклонено");
 });
 
+bot.callbackQuery(/^gitdiff:([0-9a-f-]+):(\d+)$/i, async (ctx) => {
+  const match = /^gitdiff:([0-9a-f-]+):(\d+)$/i.exec(ctx.callbackQuery.data);
+  const chatId = ctx.callbackQuery.message?.chat.id;
+  if (!match || chatId === undefined) return;
+
+  const selectionId = match[1];
+  const pathIndex = match[2];
+  if (!selectionId || !pathIndex) return;
+
+  const pending = pendingGitDiffs.get(chatId);
+  if (!pending || pending.id !== selectionId) {
+    await answerCallbackQuery(ctx, "Список изменений устарел. Выполните /git_diff ещё раз.");
+    return;
+  }
+  const filePath = pending.paths[Number(pathIndex)];
+  if (!filePath) {
+    await answerCallbackQuery(ctx, "Список изменений устарел. Выполните /git_diff ещё раз.");
+    return;
+  }
+
+  pendingGitDiffs.delete(chatId);
+  await answerCallbackQuery(ctx, `Получаю diff: ${truncate(filePath, 50)}`);
+  try {
+    const { stdout } = await execFileAsync(
+      "git",
+      [
+        "--literal-pathspecs",
+        "diff",
+        "--no-ext-diff",
+        "--no-renames",
+        "HEAD",
+        "--",
+        filePath,
+      ],
+      { cwd: PROJECT_DIR },
+    );
+    if (!stdout) {
+      await ctx.reply(`Для файла ${filePath} команда git diff не нашла изменений.`);
+      return;
+    }
+    await sendHighlightedDiff(chatId, filePath, stdout);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("Не удалось выполнить git diff для файла:", { chatId, filePath, error });
+    await ctx.reply(`Не удалось выполнить git diff для ${filePath}: ${message}`);
+  }
+});
+
 bot.callbackQuery(/^answer:([0-9a-f-]+):(\d+)$/i, async (ctx) => {
   const match = /^answer:([0-9a-f-]+):(\d+)$/i.exec(ctx.callbackQuery.data);
   if (!match) return;
@@ -830,13 +1026,22 @@ async function executeCopilotJob(
 }
 
 await copilot.start();
-await bot.api.setMyCommands([
-  { command: "new", description: "Новая сессия" },
-  { command: "status", description: "Статус выполнения запроса" },
-  { command: "git_status", description: "git status" },
-  { command: "commit", description: "Сделай коммит" },
-  { command: "stop", description: "Остановить запрос" },
-]);
+try {
+  await bot.api.setMyCommands([
+    { command: "new", description: "Новая сессия" },
+    { command: "status", description: "Статус выполнения запроса" },
+    { command: "git_status", description: "git status" },
+    { command: "git_diff", description: "Изменения текущей сессии по файлам" },
+    { command: "commit", description: "Сделай коммит" },
+    { command: "stop", description: "Остановить запрос" },
+  ]);
+} catch (error) {
+  await copilot.stop();
+  throw new Error(
+    `Не удалось авторизовать Telegram-бота: ${describeTelegramError(error)}. ` +
+      "Проверьте TELEGRAM_BOT_COPILOT_TOKEN в окружении бота.",
+  );
+}
 
 bot.catch((error) => {
   console.error("Ошибка обработки обновления Telegram:", error.error);
