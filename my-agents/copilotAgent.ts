@@ -182,6 +182,12 @@ function requestUserInput(chatId: number, request: UserInputRequest): Promise<Us
     keyboard.text(truncate(choice, 60), `answer:${requestId}:${index}`).row();
   }
 
+  console.info("Вопрос Copilot:", {
+    chatId,
+    question: request.question,
+    choices: request.choices ?? [],
+  });
+
   return new Promise((resolve, reject) => {
     let settled = false;
     const finish = (response: UserInputResponse) => {
@@ -190,6 +196,7 @@ function requestUserInput(chatId: number, request: UserInputRequest): Promise<Us
       clearTimeout(timer);
       pendingQuestions.delete(requestId);
       if (questionByChat.get(chatId) === requestId) questionByChat.delete(chatId);
+      console.info("Ответ на вопрос Copilot:", { chatId, answer: response.answer });
       resolve(response);
     };
     const timer = setTimeout(
@@ -243,6 +250,10 @@ function settlePendingInteractions(chatId: number): void {
 }
 
 async function createSession(chatId: number, state: ChatState): Promise<CopilotSession> {
+  const toolExecutions = new Map<
+    string,
+    { toolName: string; arguments: unknown }
+  >();
   const session = await copilot.createSession({
     model: "auto",
     workingDirectory: PROJECT_DIR,
@@ -271,9 +282,32 @@ async function createSession(chatId: number, state: ChatState): Promise<CopilotS
   });
 
   session.on("tool.execution_start", (event) => {
+    toolExecutions.set(event.data.toolCallId, {
+      toolName: event.data.toolName,
+      arguments: event.data.arguments,
+    });
+    console.info("Вызов инструмента Copilot:", {
+      chatId,
+      toolCallId: event.data.toolCallId,
+      toolName: event.data.toolName,
+      arguments: event.data.arguments,
+    });
     if (state.job && !state.job.stopRequested) {
       state.job.status = `Выполняется: ${event.data.toolTitle ?? event.data.toolName}`;
     }
+  });
+  session.on("tool.execution_complete", (event) => {
+    const execution = toolExecutions.get(event.data.toolCallId);
+    toolExecutions.delete(event.data.toolCallId);
+    console.info("Результат выполнения инструмента Copilot:", {
+      chatId,
+      toolCallId: event.data.toolCallId,
+      toolName: execution?.toolName,
+      arguments: execution?.arguments,
+      success: event.data.success,
+      result: event.data.result?.detailedContent ?? event.data.result?.content,
+      error: event.data.error,
+    });
   });
   return session;
 }
@@ -452,6 +486,7 @@ bot.on("message:text", async (ctx) => {
     stopRequested: false,
   };
   state.job = job;
+  console.info("Запрос пользователя Copilot:", { chatId, prompt: job.prompt });
 
   try {
     const session = await getSession(chatId, state);
