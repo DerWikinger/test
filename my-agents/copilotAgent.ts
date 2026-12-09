@@ -576,6 +576,34 @@ function batchFilePaths(paths: string[]): string[][] {
   return batches;
 }
 
+async function synchronizeCommittedPaths(paths: string[]): Promise<string | undefined> {
+  const env: Record<string, string | undefined> = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: "0",
+  };
+  delete env.GIT_INDEX_FILE;
+  const gitOptions = { cwd: PROJECT_DIR, windowsHide: true, env };
+
+  try {
+    await execFileAsync(
+      "git",
+      ["--literal-pathspecs", "reset", "--quiet", "HEAD", "--", ...paths],
+      gitOptions,
+    );
+    const { stdout } = await execFileAsync(
+      "git",
+      ["--literal-pathspecs", "status", "--short", "--", ...paths],
+      gitOptions,
+    );
+    if (stdout.trim()) {
+      throw new Error(`Остались незакоммиченные изменения:\n${stdout.trim()}`);
+    }
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
 async function commitSessionChanges(
   session: CopilotSession,
   initialDirtyPaths: Set<string>,
@@ -657,14 +685,23 @@ async function commitSessionChanges(
       ["diff", "--cached", "--name-only", "-z"],
       gitOptions,
     );
-    if (!staged.stdout) return "Изменения текущей сессии уже закоммичены.";
+    if (!staged.stdout) {
+      const syncError = await synchronizeCommittedPaths([...paths]);
+      return syncError
+        ? `Изменения текущей сессии уже закоммичены, но не удалось синхронизировать индекс Git: ${syncError}`
+        : "Изменения текущей сессии уже закоммичены.";
+    }
 
     const { stdout, stderr } = await execFileAsync(
       "git",
       ["commit", "-m", "chore: commit changes from current Copilot session"],
       gitOptions,
     );
-    return stdout.trim() || stderr.trim() || "Коммит создан.";
+    const commitSummary = stdout.trim() || stderr.trim() || "Коммит создан.";
+    const syncError = await synchronizeCommittedPaths([...paths]);
+    return syncError
+      ? `${commitSummary}\nКоммит создан, но не удалось синхронизировать индекс Git: ${syncError}`
+      : commitSummary;
   } finally {
     await rm(temporaryDirectory, { recursive: true, force: true });
   }
