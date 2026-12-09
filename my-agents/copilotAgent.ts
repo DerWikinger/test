@@ -7,7 +7,10 @@ const process = (globalThis as typeof globalThis & {
     once: (event: "SIGINT" | "SIGTERM", listener: () => void) => unknown;
   };
 }).process;
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { execFile } from "node:child_process";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import {
   CopilotClient,
@@ -47,6 +50,7 @@ interface ActiveJob {
 interface ChatState {
   session?: CopilotSession;
   sessionCreation?: Promise<CopilotSession>;
+  sessionInitialDirtyPaths?: Set<string>;
   resettingSession?: boolean;
   job?: ActiveJob;
 }
@@ -79,6 +83,41 @@ function getChatState(chatId: number): ChatState {
 
 function truncate(text: string, limit = TELEGRAM_MESSAGE_LIMIT): string {
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
+}
+
+function normalizeGitPath(filePath: string): string {
+  return filePath.replace(/\\/g, "/").toLowerCase();
+}
+
+function isWithinProject(filePath: string): string {
+  const absolutePath = resolve(PROJECT_DIR, filePath);
+  const projectRelativePath = relative(resolve(PROJECT_DIR), absolutePath);
+  if (
+    !projectRelativePath ||
+    projectRelativePath === ".." ||
+    projectRelativePath.startsWith(`..${sep}`) ||
+    isAbsolute(projectRelativePath)
+  ) {
+    throw new Error(`Путь изменения сессии выходит за пределы проекта: ${filePath}`);
+  }
+  return projectRelativePath.replace(/\\/g, "/");
+}
+
+async function getDirtyGitPaths(): Promise<Set<string>> {
+  const [tracked, untracked] = await Promise.all([
+    execFileAsync("git", ["diff", "--no-renames", "--name-only", "-z", "HEAD", "--"], {
+      cwd: PROJECT_DIR,
+    }),
+    execFileAsync("git", ["ls-files", "--others", "--exclude-standard", "-z"], {
+      cwd: PROJECT_DIR,
+    }),
+  ]);
+  return new Set(
+    `${tracked.stdout}${untracked.stdout}`
+      .split("\0")
+      .filter(Boolean)
+      .map(normalizeGitPath),
+  );
 }
 
 async function answerCallbackQuery(ctx: Context, text: string): Promise<void> {
@@ -139,6 +178,25 @@ function describePermission(request: PermissionRequest): string {
   }
 
   return truncate(details.join("\n\n"));
+}
+
+function isReadPermission(request: PermissionRequest): boolean {
+  if (request.managedApprovalRequired) return false;
+
+  if (request.kind === "read" || request.kind === "url") return true;
+
+  if (request.kind === "mcp") return request.readOnly;
+
+  if (request.kind === "shell") {
+    if (request.readOnly) return true;
+    if (request.hasWriteFileRedirection) return false;
+    return (
+      request.commands.length > 0 &&
+      request.commands.every((command) => command.readOnly)
+    );
+  }
+
+  return false;
 }
 
 function requestPermission(
@@ -260,6 +318,7 @@ function settlePendingInteractions(chatId: number): void {
 }
 
 async function createSession(chatId: number, state: ChatState): Promise<CopilotSession> {
+  const initialDirtyPaths = await getDirtyGitPaths();
   const toolExecutions = new Map<
     string,
     { toolName: string; arguments: unknown }
@@ -268,6 +327,7 @@ async function createSession(chatId: number, state: ChatState): Promise<CopilotS
     model: "auto",
     workingDirectory: PROJECT_DIR,
     events: { streaming: true },
+    filesystem: { trackFileChanges: true },
     permissions: {
       mode: "manual",
       onRequest: async (request) => {
@@ -275,6 +335,15 @@ async function createSession(chatId: number, state: ChatState): Promise<CopilotS
           console.info("Автоматически разрешено действие Copilot для запроса коммита:", {
             chatId,
             kind: request.kind,
+          });
+          return { kind: "approve-once" };
+        }
+
+        if (isReadPermission(request)) {
+          console.info("Автоматически разрешено read-only действие Copilot:", {
+            chatId,
+            kind: request.kind,
+            description: describePermission(request),
           });
           return { kind: "approve-once" };
         }
@@ -298,6 +367,7 @@ async function createSession(chatId: number, state: ChatState): Promise<CopilotS
       },
     },
   });
+  state.sessionInitialDirtyPaths = initialDirtyPaths;
 
   session.on("tool.execution_start", (event) => {
     toolExecutions.set(event.data.toolCallId, {
@@ -465,13 +535,140 @@ bot.command("git_status", async (ctx) => {
 });
 
 bot.command("commit", async (ctx) => {
-  await executeTextRequest(ctx, "сделай коммит");
+  const chatId = ctx.chat.id;
+  const state = getChatState(chatId);
+  if (state.resettingSession) {
+    await ctx.reply("Создаю новую сессию. Повторите команду через несколько секунд.");
+    return;
+  }
+  if (state.job) {
+    await ctx.reply("Copilot ещё выполняет запрос. Дождитесь его завершения перед коммитом.");
+    return;
+  }
+  if (!state.session || !state.sessionInitialDirtyPaths) {
+    await ctx.reply("Нет активной сессии Copilot, для которой можно подготовить коммит.");
+    return;
+  }
+
+  const job: ActiveJob = {
+    prompt: "сделай коммит",
+    status: "Подготавливаю коммит изменений текущей сессии",
+    startedAt: Date.now(),
+    stopRequested: false,
+  };
+  state.job = job;
+
+  try {
+    const diff = await state.session.rpc.workspaces.diff({
+      mode: "session",
+      includeContents: true,
+    });
+    if (diff.mode !== "session" || diff.isFallback) {
+      throw new Error("SDK не смог получить точный diff изменений текущей сессии.");
+    }
+    if (diff.changes.length === 0) {
+      await ctx.reply("В текущей сессии нет изменений для коммита.");
+      return;
+    }
+
+    const paths = new Set<string>();
+    for (const change of diff.changes) {
+      if (change.isTruncated || !change.contents) {
+        throw new Error(`Не удалось безопасно проверить изменение файла ${change.path}.`);
+      }
+
+      const filePath = isWithinProject(change.path);
+      if (state.sessionInitialDirtyPaths.has(normalizeGitPath(filePath))) {
+        throw new Error(
+          `Файл ${filePath} уже был изменён до начала сессии; он исключён из коммита.`,
+        );
+      }
+
+      const absolutePath = resolve(PROJECT_DIR, filePath);
+      if (change.contents.after === undefined) {
+        try {
+          await readFile(absolutePath);
+          throw new Error(`Файл ${filePath} изменился после работы Copilot.`);
+        } catch (error) {
+          if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+            throw error;
+          }
+        }
+      } else {
+        const currentContents = await readFile(absolutePath, "utf8");
+        if (currentContents !== change.contents.after) {
+          throw new Error(`Файл ${filePath} изменился после работы Copilot.`);
+        }
+      }
+      paths.add(filePath);
+
+      if (change.oldPath) {
+        const oldPath = isWithinProject(change.oldPath);
+        if (state.sessionInitialDirtyPaths.has(normalizeGitPath(oldPath))) {
+          throw new Error(
+            `Файл ${oldPath} уже был изменён до начала сессии; он исключён из коммита.`,
+          );
+        }
+        paths.add(oldPath);
+      }
+    }
+
+    const temporaryDirectory = await mkdtemp(join(tmpdir(), "copilot-session-commit-"));
+    const indexPath = join(temporaryDirectory, "index");
+    const gitOptions = {
+      cwd: PROJECT_DIR,
+      windowsHide: true,
+      env: {
+        ...process.env,
+        GIT_INDEX_FILE: indexPath,
+        GIT_TERMINAL_PROMPT: "0",
+      },
+    };
+
+    try {
+      await execFileAsync("git", ["read-tree", "HEAD"], gitOptions);
+      await execFileAsync(
+        "git",
+        ["--literal-pathspecs", "add", "--", ...paths],
+        gitOptions,
+      );
+      const staged = await execFileAsync(
+        "git",
+        ["diff", "--cached", "--name-only", "-z"],
+        gitOptions,
+      );
+      if (!staged.stdout) {
+        await ctx.reply("Изменения текущей сессии уже закоммичены.");
+        return;
+      }
+
+      const { stdout, stderr } = await execFileAsync(
+        "git",
+        ["commit", "-m", "chore: commit changes from current Copilot session"],
+        gitOptions,
+      );
+      await ctx.reply(
+        (stdout.trim() || stderr.trim() || "Коммит создан.").slice(0, TELEGRAM_MESSAGE_LIMIT),
+      );
+    } finally {
+      await rm(temporaryDirectory, { recursive: true, force: true });
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await ctx.reply(`Не удалось создать коммит: ${message}`);
+  } finally {
+    if (state.job === job) state.job = undefined;
+  }
 });
 
 bot.command("stop", async (ctx) => {
   const chatId = ctx.chat.id;
   const state = getChatState(chatId);
   const job = state.job;
+  if (job?.prompt === "сделай коммит") {
+    await ctx.reply("Коммит уже выполняется; команда /stop не может его отменить.");
+    return;
+  }
   if (!job || (!state.session && !state.sessionCreation)) {
     await ctx.reply("Сейчас нет выполняющегося запроса.");
     return;
