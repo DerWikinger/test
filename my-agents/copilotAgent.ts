@@ -7,6 +7,8 @@ const process = (globalThis as typeof globalThis & {
     once: (event: "SIGINT" | "SIGTERM", listener: () => void) => unknown;
   };
 }).process;
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import {
   CopilotClient,
   type CopilotSession,
@@ -17,6 +19,7 @@ import {
 } from "@microsoft/copilot-sdk";
 import { Bot, GrammyError, InlineKeyboard, type Context } from "grammy";
 
+const execFileAsync = promisify(execFile);
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_COPILOT_TOKEN;
 const TELEGRAM_USER_ID = process.env.TELEGRAM_USER_ID;
 const PROJECT_DIR = process.env.COPILOT_WORKSPACE ?? "C:\\projects\\test";
@@ -394,6 +397,19 @@ bot.command("status", async (ctx) => {
   );
 });
 
+bot.command("git_status", async (ctx) => {
+  try {
+    const { stdout } = await execFileAsync("git", ["status"], { cwd: PROJECT_DIR });
+    const output = stdout.trim() || "Рабочее дерево чистое.";
+    for (let offset = 0; offset < output.length; offset += TELEGRAM_MESSAGE_LIMIT) {
+      await ctx.reply(output.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT));
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await ctx.reply(`Не удалось выполнить git status: ${message}`);
+  }
+});
+
 bot.command("stop", async (ctx) => {
   const chatId = ctx.chat.id;
   const state = getChatState(chatId);
@@ -533,6 +549,7 @@ await copilot.start();
 await bot.api.setMyCommands([
   { command: "new", description: "Новая сессия" },
   { command: "status", description: "Статус выполнения запроса" },
+  { command: "git_status", description: "git status" },
   { command: "stop", description: "Остановить запрос" },
 ]);
 
