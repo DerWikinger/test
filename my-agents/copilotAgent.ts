@@ -525,7 +525,6 @@ bot.callbackQuery(/^answer:([0-9a-f-]+):(\d+)$/i, async (ctx) => {
 
 bot.on("message:text", async (ctx) => {
   const chatId = ctx.chat.id;
-  const state = getChatState(chatId);
   const pendingQuestionId = questionByChat.get(chatId);
 
   if (pendingQuestionId) {
