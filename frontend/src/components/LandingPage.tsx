@@ -25,7 +25,7 @@ export default function LandingPage(): ReactElement {
             <p className="stage-eyebrow text-sm font-semibold uppercase tracking-wide">
               {content.hero.eyebrow}
             </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 max-w-3xl whitespace-pre-line text-4xl font-semibold tracking-[0.02em] sm:text-5xl lg:text-6xl">
               {content.hero.title}
             </h1>
             <p className="stage-secondary mt-5 max-w-2xl text-lg">
