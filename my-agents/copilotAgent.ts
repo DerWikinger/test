@@ -398,14 +398,34 @@ bot.command("status", async (ctx) => {
 });
 
 bot.command("git_status", async (ctx) => {
+  const command = "git status";
+  console.info("Выполнение команды:", { command, cwd: PROJECT_DIR });
   try {
-    const { stdout } = await execFileAsync("git", ["status"], { cwd: PROJECT_DIR });
+    const { stdout, stderr } = await execFileAsync("git", ["status"], { cwd: PROJECT_DIR });
+    console.info("Результат выполнения команды:", {
+      command,
+      stdout,
+      stderr,
+      exitCode: 0,
+    });
     const output = stdout.trim() || "Рабочее дерево чистое.";
     for (let offset = 0; offset < output.length; offset += TELEGRAM_MESSAGE_LIMIT) {
       await ctx.reply(output.slice(offset, offset + TELEGRAM_MESSAGE_LIMIT));
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    const commandError =
+      typeof error === "object" && error !== null
+        ? (error as { stdout?: unknown; stderr?: unknown; code?: unknown })
+        : undefined;
+    console.error("Ошибка выполнения команды:", {
+      command,
+      cwd: PROJECT_DIR,
+      stdout: commandError?.stdout,
+      stderr: commandError?.stderr,
+      exitCode: commandError?.code,
+      error: message,
+    });
     await ctx.reply(`Не удалось выполнить git status: ${message}`);
   }
 });
