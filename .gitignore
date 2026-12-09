@@ -1,4 +1,5 @@
 node_modules/
+my-agents/node_modules/
 frontend/dist/
 data/
 exports/
