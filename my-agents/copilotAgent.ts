@@ -7,10 +7,15 @@ const process = (globalThis as typeof globalThis & {
     once: (event: "SIGINT" | "SIGTERM", listener: () => void) => unknown;
   };
 }).process;
+// @ts-ignore Node built-in module types are supplied by the Node runtime.
 import { mkdtemp, readFile, rm } from "node:fs/promises";
+// @ts-ignore Node built-in module types are supplied by the Node runtime.
 import { execFile } from "node:child_process";
+// @ts-ignore Node built-in module types are supplied by the Node runtime.
 import { tmpdir } from "node:os";
+// @ts-ignore Node built-in module types are supplied by the Node runtime.
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
+// @ts-ignore Node built-in module types are supplied by the Node runtime.
 import { promisify } from "node:util";
 import {
   CopilotClient,
