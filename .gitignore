@@ -8,6 +8,7 @@ out/
 *.db
 *.db-wal
 *.db-shm
+.playwright-mcp/
 
 # Harness runtime state (regenerated every session)
 .claude/sessions/
@@ -18,3 +19,6 @@ out/
 .claude/state/*.jsonl
 .claude/state/*.json
 *-notification.md
+.claude/memory/session-log.md
+.claude/state/pending-skills/harness-review.pending
+.claude/state/session-events.jsonl.1
