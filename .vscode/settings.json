@@ -1,0 +1,10 @@
+{
+    "sqltools.useNodeRuntime": true,
+    "sqltools.connections": [
+        {
+            "name": "Local SQLite",
+            "driver": "SQLite",
+            "database": "C:/projects/test/data/leads.db"
+        }
+    ]
+}
